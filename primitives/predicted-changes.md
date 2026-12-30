@@ -121,7 +121,9 @@ and what a call's voice chose, which no window sends.
 A closing page sends in its `pagehide`, within the event, since it has no later turn.
 A phone may suspend a page left for another app without one, so there the page sends as it is hidden.
 A quit ends the first mate before its windows, and a switch to another first mate leaves this one,
-so the app first asks each window that holds something, and the card overlay, to send it (`LeavingWindows` in [`../src/main/leavingWindows.ts`](../src/main/leavingWindows.ts)) and waits for its answer at most 2 seconds.
+so the app first asks each window that holds something,
+and the card overlay,
+to send it (`LeavingWindows` in [`../src/main/leavingWindows.ts`](../src/main/leavingWindows.ts)) and waits for its answer at most 2 seconds.
 A send that did not get through leaves the card open; a crash sends nothing.
 
 The cases and the choices that wait are one fixture, `PressWait.json` beside the phone kits' others, which every app with this Undo replays.
