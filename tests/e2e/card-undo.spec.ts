@@ -137,7 +137,8 @@ test("a choice waits 4 seconds with Undo in the count's place, and Undo brings i
     { id: "note", title: NOTE, actions: [] },
   ]);
   const pdf = join(scratchDir("infinitary-card-undo-files-"), "crane plan.pdf");
-  writeFileSync(pdf, "%PDF-1.4\n%%EOF\n");
+  // The bytes past the header keep it from reading as text, which would make it pasted words.
+  writeFileSync(pdf, Buffer.from("%PDF-1.7\n%\xe2\xe3\xcf\xd3\0", "latin1"));
   const launched = await launchApp({ userDataDir, withMockProvider: true });
   const { app, page } = launched;
   try {
