@@ -1,0 +1,354 @@
+import type { Card } from "@shared/cards";
+import { endedCloseOf, endedCornerOf, endedLineOf } from "@shared/endedCard";
+import * as m from "@shared/i18n/messages.generated";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { UNDO_MS } from "./pressWait";
+import { stackOf } from "./stack";
+import { useShellStore } from "./store";
+import { card, DECIDE, resetShell, settle, throughDoor, viewOfOlderHome } from "./storeTestKit";
+import { holdsUnsentWords } from "./unsentWords";
+import { followWaitingPress } from "./waitingPress";
+
+/**
+ * Outside issue #2904, "take back a press made by mistake on a card", and its
+ * approved plan: what the window sends, draws and says around the wait before
+ * a send (primitives/predicted-changes.md, "The wait before a send"). When
+ * the wait ends, and which choices wait, are the shared cases of
+ * ./pressWait.test.ts.
+ */
+
+const state = () => useShellStore.getState();
+const stackIds = () => stackOf(state()).map((entry) => entry.id);
+const shownId = () => stackIds()[state().cardIndex];
+const WORDS = "Use the east harbour";
+
+const plan = (id: string, extra: Partial<Card> = {}): Card =>
+  card({
+    id,
+    status: "ready",
+    title: `Choose ${id}`,
+    lifecycleId: `life-${id}`,
+    offerId: `offer-${id}`,
+    corner: { icon: "minus", label: "Put aside", restWords: "Put aside", operation: "aside" },
+    actions: DECIDE,
+    ...extra,
+  });
+
+/** An ended card, as the home sends one its author withdrew. */
+const endedCard = (id: string): Card =>
+  plan(id, {
+    actions: [],
+    ended: { by: "crewmate", at: 1, ...endedLineOf("crewmate") },
+    noteDone: endedCloseOf(),
+    corner: endedCornerOf(),
+  });
+
+/** What the page hears: a key in `target`, words typed in it, or the page leaving. */
+class Page extends EventTarget {
+  key(target: object, chord: Partial<KeyboardEvent>) {
+    const event = Object.assign(new Event("keydown", { cancelable: true }), {
+      key: "z",
+      code: "KeyZ",
+      metaKey: false,
+      ctrlKey: false,
+      altKey: false,
+      shiftKey: false,
+      ...chord,
+    });
+    Object.defineProperty(event, "target", { value: target });
+    this.dispatchEvent(event);
+    return event.defaultPrevented;
+  }
+  types(target: object) {
+    const event = new Event("input");
+    Object.defineProperty(event, "target", { value: target });
+    this.dispatchEvent(event);
+  }
+}
+
+let home: Card[];
+let sent: string[];
+let page: Page;
+let quitting: () => Promise<unknown>;
+let stop: () => void;
+
+beforeEach(() => {
+  resetShell();
+  vi.useFakeTimers();
+  sent = [];
+  home = [plan("first"), plan("second"), plan("third")];
+  const answer =
+    (what: string) =>
+    async (id: string, ...rest: unknown[]) => {
+      sent.push(`${what} ${id}${typeof rest[0] === "string" ? ` ${rest[0]}` : ""}`);
+      if (what !== "minimize") home = home.filter((one) => one.id !== id);
+      return {};
+    };
+  page = Object.assign(new Page(), {
+    infinitary: throughDoor({
+      cards: {
+        act: answer("choose"),
+        noteDone: answer("done"),
+        minimize: answer("minimize"),
+        close: answer("close"),
+        list: async () => home,
+        thread: async () => ({ messages: [] }),
+      },
+      app: {
+        firstRun: async () => null,
+        onLeaving: (send: () => Promise<unknown>) => {
+          quitting = send;
+          return () => {};
+        },
+      },
+    }),
+  });
+  vi.stubGlobal("window", page);
+  stop = followWaitingPress();
+  state().applyCards(home);
+});
+afterEach(() => {
+  stop();
+  state().forgetCards();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  resetShell();
+});
+
+const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+
+describe("a press that closes a card", () => {
+  it("is drawn at once and sent once, when the 4 seconds are over", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    expect(stackIds()).toEqual(["second", "third"]);
+    expect(state().waitingPress?.label).toBe(DECIDE[0]?.label);
+    // An update never restarts the app over a choice not yet sent.
+    expect(holdsUnsentWords(state())).toBe(true);
+    await pass(3_999);
+    expect(sent).toEqual([]);
+    await pass(1);
+    expect(sent).toEqual(["choose first go"]);
+    expect(state().waitingPress).toBeNull();
+    await pass(UNDO_MS);
+    expect(sent).toEqual(["choose first go"]);
+  });
+
+  it("comes back in front with its words after Undo, and nothing is ever sent", async () => {
+    state().setReplyDraft("first", WORDS);
+    const pressed = state().actOnCard("first", "go");
+    await settle();
+    await pass(2_000);
+    state().undoPress();
+    await pressed;
+    expect(stackIds()).toEqual(["first", "second", "third"]);
+    expect(shownId()).toBe("first");
+    expect(state().replyDrafts.first).toBe(WORDS);
+    expect(state().pendingCardActions).toEqual({});
+    // It came back by the person's own press, so it is not new and the caret goes to its field.
+    expect(state().unreadCardIds).not.toContain("first");
+    expect(state().cardFocusField).toBe(true);
+    await pass(2 * UNDO_MS);
+    expect(sent).toEqual([]);
+  });
+
+  it("stops its time while the pointer or the keyboard is on Undo", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    await pass(3_000);
+    state().restOnUndo(true);
+    await pass(60_000);
+    expect(sent).toEqual([]);
+    state().restOnUndo(false);
+    await pass(999);
+    expect(sent).toEqual([]);
+    await pass(1);
+    expect(sent).toEqual(["choose first go"]);
+  });
+
+  it("is sent by the next press on another card, which alone can be taken back", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    void state().pressNote("second");
+    await settle();
+    expect(sent).toEqual(["choose first go"]);
+    state().undoPress();
+    await settle();
+    expect(stackIds()).toEqual(["second", "third"]);
+    await pass(UNDO_MS);
+    expect(sent).toEqual(["choose first go"]);
+  });
+
+  it("goes before a press that waits for nothing, in the order they were made", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    state().closeCard("second");
+    await settle();
+    expect(sent).toEqual(["choose first go", "close second"]);
+    expect(state().waitingPress).toBeNull();
+  });
+
+  it("is not ended by a reply typed on another card", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    state().setReplyDraft("second", WORDS);
+    await pass(1_000);
+    expect(state().waitingPress).not.toBeNull();
+    expect(sent).toEqual([]);
+  });
+});
+
+describe("what goes at once", () => {
+  it.each([
+    { name: "a choice that opens something", press: () => state().actOnCard("open", "open") },
+    { name: "a card's own button", press: () => state().actOnCard("open", "go", "frame") },
+    { name: "Put aside", press: () => state().closeCard("open") },
+  ])("$name", async ({ press }) => {
+    home = [
+      plan("open", {
+        actions: [
+          ...DECIDE,
+          // i18n-exempt: not shown, test data
+          { id: "open", label: "Open Settings", effect: { kind: "open", target: "settings" } },
+        ],
+      }),
+    ];
+    state().applyCards(home);
+    void press();
+    await settle();
+    expect(sent).toHaveLength(1);
+    expect(state().waitingPress).toBeNull();
+  });
+});
+
+describe("Close on an ended card", () => {
+  it("waits, and Undo keeps what was entered on it", async () => {
+    home = [endedCard("first"), plan("second")];
+    state().applyCards(home);
+    state().setReplyDraft("first", WORDS);
+    void state().pressNote("first");
+    await settle();
+    expect(stackIds()).toEqual(["second"]);
+    expect(sent).toEqual([]);
+    state().undoPress();
+    await settle();
+    expect(shownId()).toBe("first");
+    expect(state().replyDrafts.first).toBe(WORDS);
+    await pass(UNDO_MS);
+    expect(sent).toEqual([]);
+  });
+});
+
+describe("a waiting press that can no longer be sent", () => {
+  it.each([
+    {
+      name: "its card changed",
+      now: () => [plan("first", { offerId: "offer-revised" }), plan("second"), plan("third")],
+      says: () => m.phoneCardsSwipeNotSentChanged(),
+    },
+    {
+      name: "its author withdrew it",
+      now: () => [endedCard("first"), plan("second"), plan("third")],
+      says: () => m.phoneCardsSwipeNotSentClosed(),
+    },
+  ])(
+    "is dropped once $name, and the card is back with its words and why",
+    async ({ now, says }) => {
+      state().setReplyDraft("first", WORDS);
+      void state().actOnCard("first", "go");
+      await settle();
+      home = now();
+      state().applyCards(home);
+      expect(stackIds()).toEqual(["first", "second", "third"]);
+      expect(state().cardActionErrors.first).toBe(says());
+      expect(state().replyDrafts.first).toBe(WORDS);
+      await pass(2 * UNDO_MS);
+      expect(sent).toEqual([]);
+    },
+  );
+
+  it("is dropped once another window answered the card, and says so with no card to say it on", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    home = home.slice(1);
+    state().applyCards(home);
+    expect(state().pressNotice).toEqual({
+      card: null,
+      words: m.phoneCardsSwipeNotSentClosed(),
+    });
+    await pass(UNDO_MS);
+    expect(sent).toEqual([]);
+  });
+
+  it("is dropped when the link goes, and not sent once it is back", async () => {
+    const { thisMac } = viewOfOlderHome;
+    state().applyThisMac(thisMac);
+    void state().actOnCard("first", "go");
+    await settle();
+    state().applyThisMac({ ...thisMac, contact: "lost" });
+    expect(stackIds()).toEqual(["first", "second", "third"]);
+    expect(state().cardActionErrors.first).toBe(
+      m.phoneCardsSwipeNotSentOutOfReach({ computer: "Studio" }),
+    );
+    state().applyThisMac(thisMac);
+    await pass(2 * UNDO_MS);
+    expect(sent).toEqual([]);
+  });
+});
+
+describe("a window that goes", () => {
+  it("sends the waiting press within its last event", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    page.dispatchEvent(new Event("pagehide"));
+    // Read with no turn given to the page: a closing one has none.
+    expect(sent).toEqual(["choose first go"]);
+  });
+
+  it("answers a quit once the waiting press has been taken", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    await quitting();
+    expect(sent).toEqual(["choose first go"]);
+    expect(home.map((one) => one.id)).toEqual(["second", "third"]);
+  });
+});
+
+describe("the undo key", () => {
+  const command = () => ({ metaKey: true, ctrlKey: false });
+  const field = {};
+
+  it("takes the waiting press back, and is the field's own once it was typed in since", async () => {
+    page.types(field);
+    void state().actOnCard("first", "go");
+    await settle();
+    page.types(field);
+    expect(page.key(field, command())).toBe(false);
+    expect(state().waitingPress).not.toBeNull();
+    // Another field was not typed in, so there the key is Undo.
+    expect(page.key({}, command())).toBe(true);
+    await settle();
+    expect(shownId()).toBe("first");
+    // Nothing waits: the key belongs to whatever has it.
+    expect(page.key({}, command())).toBe(false);
+  });
+
+  it("forgets the typing once another press waits", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    page.types(field);
+    void state().actOnCard("second", "go");
+    await settle();
+    expect(page.key(field, command())).toBe(true);
+    await settle();
+    expect(shownId()).toBe("second");
+  });
+
+  it("is not a held key's repeat, nor redo", async () => {
+    void state().actOnCard("first", "go");
+    await settle();
+    expect(page.key(field, { ...command(), repeat: true })).toBe(false);
+    expect(page.key(field, { ...command(), shiftKey: true })).toBe(false);
+    expect(state().waitingPress).not.toBeNull();
+  });
+});

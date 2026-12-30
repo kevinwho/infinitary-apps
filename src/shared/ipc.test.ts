@@ -478,10 +478,10 @@ describe("ipc contract", () => {
       "inf:window:copy",
       // The window's fence, pushed back behind every push sent before it.
       "inf:window:fence",
-      // INF-19811's approved plan: the window sent the choice waiting for Undo as the app quits.
-      "inf:window:left",
       // How long this computer went untouched, for a card's seen report (src/main/presence.ts).
       "inf:window:idle",
+      // INF-19811's approved plan: the window sent the choice waiting for Undo as the app quits.
+      "inf:window:left",
       // INF-21934's approved plan: whether the window is parked past a display's edge.
       "inf:window:parked",
       // Whether someone is at this computer, for the ambient music (src/main/presence.ts).

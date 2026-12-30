@@ -77,6 +77,15 @@ export function resetShell(): void {
   );
 }
 
+/**
+ * Sends each press as it is made, as a press the window draws nothing of goes, for a file whose
+ * subject is the request and its answer; the wait for Undo is waitingPress.test.ts's. Until the
+ * next `resetShell`.
+ */
+export function pressesGoAtOnce(): void {
+  useShellStore.setState({ holdPress: () => false });
+}
+
 /** The card requests a stand-in answers, by the channel each one leaves on (src/preload/api.ts). */
 const CARD_CHANNELS: Record<string, InvokeChannel> = {
   act: "inf:cards:act",

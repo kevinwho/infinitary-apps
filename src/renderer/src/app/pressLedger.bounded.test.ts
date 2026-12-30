@@ -190,7 +190,8 @@ class Home {
     const pressed: Pressed = { move, sent: 0, ...(WAITS.includes(move) ? { wait: "going" } : {}) };
     this.endWait("let go");
     for (const one of this.pressed)
-      if ((one.heard === "refused" || tookBack(one)) && PLACE[one.move] === PLACE[move]) one.past = true;
+      if ((one.heard === "refused" || tookBack(one)) && PLACE[one.move] === PLACE[move])
+        one.past = true;
       // A reply takes down what its card says, never the line above the message box.
       else if (
         move === "reply on a" &&
