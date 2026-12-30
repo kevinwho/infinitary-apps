@@ -9,10 +9,10 @@ export const physical = (way: string): LimitEntry => ({ rests: "physical limit",
  * its way out; those of `src/core` are in `limits-ledger-core.ts`.
  */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
-  // A quit waits for each window to send the choice it still holds for Undo.
+  // A quit or a switch to another first mate waits for each window to send the choice it still holds for Undo.
   "src/main/leavingWindows.ts": {
     LEAVING_LIMIT_MS: physical(
-      "a window that no longer answers would hold the quit; past two seconds the app quits, and the card is still open at the next start",
+      "a window that no longer answers would hold the quit or the switch; past two seconds the app goes on with it, and the card is still open on its first mate",
     ),
   },
   // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").

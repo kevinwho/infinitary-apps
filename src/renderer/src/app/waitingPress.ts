@@ -56,7 +56,8 @@ export function followWaitingPress(): () => void {
   const hidden = () => {
     if (document.visibilityState === "hidden" && phoneLayoutNow()) close();
   };
-  // A quit ends the first mate before it closes the window, so it asks first and waits for this.
+  // A quit ends the first mate before it closes the window, and a switch to another first mate
+  // leaves this one before the window starts over, so both ask first and wait for this.
   const stopLeaving = window.infinitary.app.onLeaving(() => useShellStore.getState().letPressGo());
   const stopFollowing = useShellStore.subscribe((state, before) => {
     if (state.waitingPress?.press !== before.waitingPress?.press) typedIn = new WeakSet();
