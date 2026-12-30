@@ -28,7 +28,7 @@ import { AttachmentUnavailableError, loadImages } from "../attachments";
 import { crewStatusReport } from "../crewReportFiles";
 import type { CrewStatusEntry } from "../pi/crewTools";
 import { LOCAL_MACHINE_ID } from "../session/session";
-import { INBOX_ATTEMPT_MAX, INBOX_PENDING_LIMIT, type InboxRow } from "../storage/inboxStore";
+import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { alreadyAllowed } from "../tasks/alreadyAllowed";
 import { hasStartQueueWait } from "../tasks/queueWait";
@@ -51,6 +51,7 @@ import { blockedText, gateText } from "./intake";
 import type { PersonalBriefFacts } from "./intentBrief";
 import { crewJob } from "./jobWakes";
 import { type NewerMessages, newerMessagesOf } from "./keepsOpen";
+import { dueLaneRows, oneDelivery } from "./laneSelection";
 import { coveringApproval, keptMergeRestsNow } from "./mergeAuthorization";
 import { foldPriorityNotices, isPriorityNotice, withoutOlderNotices } from "./priorityNotice";
 import { candidateFrameBytes, overFrame, type Remark } from "./promptContext";
@@ -58,33 +59,17 @@ import { type LaneRest, longChecksWake, quietRow, restingNotedLine } from "./res
 import { reviewCoversHead, reviewPassesUnpushed } from "./reviewCarry";
 import { grownFromRecord } from "./reviewHistory";
 import { describeStatus } from "./settleService";
+import { foldStandingNotices, isStandingNotice } from "./standingNotices";
 import {
   type GuidanceUnfit,
   guidanceMarkOf,
   guidanceOf,
   innerKindOf,
   laneTurnText,
-  oneRequestOfRows,
   rowAttachments,
   type WakeFacts,
 } from "./wakes";
 import { deliverableOf } from "./workShape";
-
-/**
- * A policy, override, allowance, kept-copy, left-computer, quiet hand-over or Review carefully notice: guidance a turn
- * carries, never a reason to start or resume one, nor the task moving.
- */
-export function isStandingNotice(row: InboxRow): boolean {
-  return (
-    row.facts?.kind === "task-policies-changed" ||
-    row.facts?.kind === "away-copy-kept" ||
-    row.facts?.kind === "left-computer-leftovers" ||
-    (row.facts?.kind === "work-handed-over" && !row.facts.running) ||
-    row.facts?.kind === "task-override-changed" ||
-    row.facts?.kind === "task-allowed-changed" ||
-    row.facts?.kind === "review-from-card"
-  );
-}
 
 /**
  * A restart kept on its lane before its new conversation opens, so the lane's
@@ -133,7 +118,6 @@ export function leavesTaskAsItWas(row: InboxRow): boolean {
   );
 }
 
-/** Whether a lane row is due as `InboxStore.pending` selects one, its limit aside. */
 /**
  * A review's version and the change's lines there, for a crew line (#411's
  * plan, part size-each-round): empty while either is unread, never a zero.
@@ -154,16 +138,6 @@ export function outgrownSteerWords(first: RoundLines | undefined): string {
   return first
     ? `; grown from ${roundLinesWords(first)} at its first review - before steering another repair or review of it, weigh its lines and what it builds against the plan it was built from, any size estimate and the captain's choices since, and once it has clearly outgrown them steer no more of that growth: an open review's reviewer asks the captain, and with none open steer the builder to ask on one decision card offering a smaller usable step, a simpler design keeping every guarantee, or going on as built; when the captain picks the simpler design, one builder owns it`
     : "";
-}
-
-function dueNow(row: InboxRow, now: number): boolean {
-  return (
-    row.deliveredAt === null &&
-    row.escalatedAt === null &&
-    row.stuckAt === null &&
-    (row.nextAttemptAt === null || row.nextAttemptAt <= now) &&
-    row.attempts < INBOX_ATTEMPT_MAX
-  );
 }
 
 function markOf(row: InboxRow): number {
@@ -277,13 +251,14 @@ export class CrewFacts {
     this.keepRestingQuiet(taskId);
     const priority = this.core.options.tasks.get(taskId)?.priority;
     if (priority !== undefined) foldPriorityNotices(this.core.options.inbox, taskId, priority);
+    foldStandingNotices(this.core.options.inbox, taskId, through);
     // A row past the newest a send let through (`admit`) is not due to this delivery. A change its
     // crew stopped hears no review handoff until a recorded start, whatever a send let through (#357).
     const stopped = this.crewStopped(taskId);
     const stopHeld = (row: InboxRow) => stopped && reviewHandoff(row.facts);
-    const pending = this.core.options.inbox
-      .pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((row) => row.id <= through && !stopHeld(row));
+    const rows = dueLaneRows(this.core.options.inbox, taskId, now).filter(
+      (row) => row.id <= through && !stopHeld(row),
+    );
     // A captain's guidance mark is read in the order of its marks, which a declaration clears
     // through: marked rows wait behind a lower mark the conversation has not taken, so the
     // crewmate never declares a newer mark first and leaves an older one unread. A row the first
@@ -291,20 +266,11 @@ export class CrewFacts {
     // aside again included - and arrives behind it; other rows go their own way. The marked rows
     // go out in mark order in the places marked rows hold, and each message the first mate sent
     // after the rows it put back (`afterLeaders`), since a newer mark can sort one of those rows
-    // behind it. A due marked row past the pending selection's limit joins it, or higher marks
-    // filling the selection would hold it forever.
-    // One delivery takes what one prompt or steer carries - the selection's limit of rows, the
-    // pictures one model request takes, and for a computer that runs work the bytes one frame of
-    // its link takes - as a prefix of that order, so what is left stays due behind what it follows.
-    const marked = this.unreadMarks(taskId);
-    const listed = new Set(pending.map((row) => row.id));
+    // behind it.
+    // One delivery takes what one prompt or steer carries, rows that may start a turn first
+    // (`oneDelivery`); for a computer that runs work, the bytes one frame of its link takes too.
     // A marked row the stop holds stays in `marked`, so the marks after it wait behind it.
-    const rows = [
-      ...pending,
-      ...marked.filter(
-        (row) => !listed.has(row.id) && row.id <= through && dueNow(row, now) && !stopHeld(row),
-      ),
-    ];
+    const marked = this.unreadMarks(taskId);
     const due = new Set(rows.map((row) => row.id));
     const setAside = this.strandedRows(taskId);
     const stillLed = ledBy(setAside);
@@ -328,16 +294,11 @@ export class CrewFacts {
         ),
       ),
     );
-    const placed = this.machineOf(taskId) !== LOCAL_MACHINE_ID;
-    let bytes = 0;
-    const fits = served.findIndex((row, at) => {
-      if (at >= INBOX_PENDING_LIMIT) return true;
-      if (!placed) return false;
-      bytes += orderBytes(row, rowAttachments([row]));
-      return at > 0 && bytes > CONNECTION_MAX_FRAME_BYTES - SESSION_ORDER_ROOM;
+    if (this.machineOf(taskId) === LOCAL_MACHINE_ID) return oneDelivery(served);
+    return oneDelivery(served, {
+      bytes: CONNECTION_MAX_FRAME_BYTES - SESSION_ORDER_ROOM,
+      of: (row) => orderBytes(row, rowAttachments([row])),
     });
-    // As many of those as one model request's pictures allow (`oneRequestOfRows`).
-    return oneRequestOfRows(fits < 0 ? served : served.slice(0, fits));
   }
 
   /**
@@ -468,8 +429,7 @@ export class CrewFacts {
   }
 
   private dueRows(taskId: string, now: number): InboxRow[] {
-    const rows = this.core.options.inbox.pending(taskId, now, { maxAttempts: INBOX_ATTEMPT_MAX });
-    return this.served(taskId, rows);
+    return this.served(taskId, dueLaneRows(this.core.options.inbox, taskId, now));
   }
 
   /**

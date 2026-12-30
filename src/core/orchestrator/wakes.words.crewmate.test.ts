@@ -832,6 +832,21 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       words:
         'The captain took back their yes "Yes, use it", which covered "The captain\'s plan\'s allowance for the load test": ask again before anything it covered.\n\nNothing is recorded as already allowed on this task now.',
     },
+    {
+      // Outside issue #2559: unread notices fold, and each yes taken back is still told.
+      name: "two yeses taken back before the crewmate read either",
+      wake: {
+        facts: {
+          kind: "task-allowed-changed",
+          task: { id: TASK.id, key: "INF-2696", title: TASK.title },
+          allowed: { allowances: [] },
+          takenBackBefore: [{ words: "Yes, use it", covers: "The load test" }],
+          takenBack: { words: "Yes, sign in", covers: "The sign-in check" },
+        },
+      },
+      words:
+        'The captain took back their yes "Yes, use it", which covered "The load test": ask again before anything it covered.\n\nThe captain took back their yes "Yes, sign in", which covered "The sign-in check": ask again before anything it covered.\n\nNothing is recorded as already allowed on this task now.',
+    },
   ],
   "idle-nudge": [
     {

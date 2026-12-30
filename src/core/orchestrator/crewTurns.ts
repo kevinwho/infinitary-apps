@@ -46,6 +46,7 @@ import { HeldWords } from "./heldWords";
 import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAskOnce } from "./jobWakes";
 import { noteQuestionsRead } from "./keepsOpen";
+import { leavesFirst } from "./laneSelection";
 import { outageFailedWake, type SameComputer } from "./outageWakes";
 import { commitLiveTurn } from "./personalCommit";
 import { dropOlderNotices, isPriorityNotice } from "./priorityNotice";
@@ -325,14 +326,16 @@ export class CrewTurns {
       // computer starts it once however often it is asked.
       let order = laneOrder(ids);
       // A computer that runs work takes one frame of its link per order, this turn's context
-      // included: the lane's last rows that would pass it leave the prompt, unspent, and go in the
-      // next one. The first row always goes; a prompt still too long is refused there.
-      const rows = options.rows ? [...options.rows] : [];
+      // included: the lane's last notices, then its last rows, that would pass it leave the
+      // prompt, unspent, and go in the next one. One row always goes; a prompt still too long is
+      // refused there.
+      let rows = options.rows ? [...options.rows] : [];
       while (
         rows.length > 1 &&
         (task.session?.promptOverflow?.(served, laneImages, order) ?? 0) > 0
       ) {
-        const left = rows.pop() as InboxRow;
+        const left = leavesFirst(rows) as InboxRow;
+        rows = rows.filter((row) => row !== left);
         this.core.options.inbox.reparkUndelivered([left.id]);
         task.turn.leave([left.id]);
         laneIds = laneIds.filter((id) => id !== left.id);

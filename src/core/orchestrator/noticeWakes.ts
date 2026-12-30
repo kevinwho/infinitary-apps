@@ -553,6 +553,8 @@ export type NoticeFacts =
       task: { id: string; key: string; title: string };
       allowed: AlreadyAllowed;
       takenBack?: Pick<CaptainAllowance, "words" | "covers">;
+      /** Those taken back before it in notices this one replaced unread, oldest first (`foldStandingNotices`). */
+      takenBackBefore?: Pick<CaptainAllowance, "words" | "covers">[];
     }
   | {
       /** A schedule came due (R3). */
@@ -1194,6 +1196,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
   },
   "task-allowed-changed": (facts) =>
     [
+      ...(facts.takenBackBefore ?? []).map(allowanceTakenBackWords),
       ...(facts.takenBack ? [allowanceTakenBackWords(facts.takenBack)] : []),
       alreadyAllowedWords(facts.allowed, "crewmate", appTool("github_write")) ||
         NOTHING_ALREADY_ALLOWED,

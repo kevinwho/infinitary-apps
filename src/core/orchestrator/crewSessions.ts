@@ -77,6 +77,7 @@ import { CrewStops } from "./crewStops";
 import type { ResumeAccount } from "./crewSupervisorOptions";
 import { CrewTurn } from "./crewTurn";
 import { customConnectionGone } from "./customConnection";
+import { dueLaneRows } from "./laneSelection";
 import { notePersonalRead } from "./personalRead";
 import { premiumWaitAt } from "./premiumHold";
 import { keptOn, reopenedOn } from "./reopenedOn";
@@ -746,9 +747,9 @@ export class CrewSessions {
    */
   claimConversationRestart(taskId: string, already: readonly number[]): InboxRow[] {
     const claimed = new Set(already);
-    const leading = this.core.options.inbox
-      .pending(taskId, this.core.now(), { maxAttempts: INBOX_ATTEMPT_MAX })
-      .filter((row) => row.facts?.kind === "conversation-restart" && !claimed.has(row.id));
+    const leading = dueLaneRows(this.core.options.inbox, taskId, this.core.now()).filter(
+      (row) => row.facts?.kind === "conversation-restart" && !claimed.has(row.id),
+    );
     if (leading.length === 0) return [];
     this.core.options.inbox.markDelivered(leading.map((row) => row.id));
     return this.withStandingNow(taskId, leading);
