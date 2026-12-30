@@ -601,10 +601,11 @@ test("the Cards view opens with Waiting on you in view, and Everything returns t
     if (n <= ANSWERED) {
       await noteDone(page).click();
       await expect(shownCard(page, reviewTitle(n))).toHaveCount(0);
+      // Each press sends the one before. The last is sent once its time for Undo is over, and
+      // before the next message, so that message stays the newest round.
+      if (n === ANSWERED) await expectNoCard(page, reviewTitle(n));
     }
   }
-  // Each press sent the one before; the last joins Answered once its time for Undo is over.
-  await expectNoCard(page, reviewTitle(ANSWERED));
   const scroller = cardScroller(page);
   const waitingHeading = conversation(page)
     .locator('[data-conversation-section="waiting"]')
