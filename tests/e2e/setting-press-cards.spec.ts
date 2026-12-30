@@ -17,7 +17,7 @@ import { failHomeReading } from "./placementMemory";
 import { taskKey } from "./rails";
 import { readSavedData } from "./savedData";
 import { LOAD_RUN_MARKER, LOAD_RUN_RELEASE, loadRun } from "./scenarios/loadRun";
-import { showCard, shownCard, shownCardFrame } from "./stack";
+import { expectNoCard, showCard, shownCard, shownCardFrame } from "./stack";
 import { pressKey } from "./windowKeys";
 
 /**
@@ -135,11 +135,7 @@ test("a computer's switch and its copy change on the press, from this window, an
       const first = await ask(page, "standby-keep", { deviceId }, title);
       await press(first, NOT_NOW);
       // Asked again while Not now waits for Undo, the first mate would find its card still open.
-      await expect
-        .poll(async () =>
-          (await page.evaluate(() => window.infinitary.cards.list())).map((card) => card.title),
-        )
-        .not.toContain(title);
+      await expectNoCard(page, title);
       expect(await copies()).toEqual([]);
       const card = await ask(page, "standby-keep", { deviceId }, title);
       await press(card, m.devicesPressCopyKeep());
