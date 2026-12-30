@@ -19,7 +19,8 @@ import { shownCard, shownEntry } from "./stack";
  * finger on a card's body, which the door's frame keeps from the page, turns
  * the card under the door's own policy; Tasks shows the captain's tasks, with
  * search as its only button; Settings says the first mate's computer is live; and a choice pressed on
- * the phone reaches the first mate's computer. The layout itself is
+ * the phone is taken back by Undo beside the message box (outside issue #2904's approved plan), and
+ * reaches the first mate's computer once left alone. The layout itself is
  * tests/browser/phone-layout.test.tsx's.
  */
 
@@ -103,7 +104,16 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
     await settings.getByRole("button", { name: m.phoneCommonDone(), exact: true }).tap();
 
     await tab.getByRole("tab", { name: m.phoneTabHome(), exact: true }).tap();
-    await shownEntry(tab).getByRole("button", { name: "Take the east harbour", exact: true }).tap();
+    const east = shownEntry(tab).getByRole("button", {
+      name: "Take the east harbour",
+      exact: true,
+    });
+    await east.tap();
+    await expect(shownCard(tab, SECOND)).toBeVisible();
+    await tab.locator("[data-phone-undo] [data-card-undo]").tap();
+    await expect(shownCard(tab, FIRST)).toBeVisible();
+    await expect(tab.locator("[data-phone-undo]")).toHaveCount(0);
+    await east.tap();
     await expect(shownCard(tab, SECOND)).toBeVisible();
     await expect
       .poll(() =>
