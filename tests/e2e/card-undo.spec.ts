@@ -305,9 +305,19 @@ test("a waiting choice is dropped when its card changes or is withdrawn, and Clo
     scenarios: [waitingChoice],
   });
   const { page } = launched;
+  const provider = launched.mockProvider;
+  if (!provider) throw new Error("the scripted model is not running");
   const tell = async (words: string) => {
     await promptInput(page).fill(words);
     await promptInput(page).press("Enter");
+  };
+  // The pointer on Undo stops the time, so only the change can end the wait. The sent
+  // message's line lifts the stage, so the pointer comes to Undo again once the turn is held.
+  const changeWhileResting = async () => {
+    await undo(page).hover();
+    await expect.poll(() => provider.heldThreadAnswers()).toBe(1);
+    await undo(page).hover();
+    provider.releaseThreadAnswer();
   };
   const reason = shownEntry(page).getByRole("alert");
   try {
@@ -315,9 +325,8 @@ test("a waiting choice is dropped when its card changes or is withdrawn, and Clo
       await showCard(page, HARBOUR.title);
       await expectCardSeen(page, HARBOUR.title);
       await press(page, GO);
-      // The pointer on Undo stops the time, so only the change can end the wait.
-      await undo(page).hover();
       await tell(`${REVISE_PROMPT} ${HARBOUR.subject}`);
+      await changeWhileResting();
       await expect(undo(page)).toHaveCount(0, { timeout: 30_000 });
       await showCard(page, HARBOUR.title);
       await expect(cardBody(page, HARBOUR.title).getByText(REVISED_BODY)).toBeVisible();
@@ -332,8 +341,8 @@ test("a waiting choice is dropped when its card changes or is withdrawn, and Clo
       await clickInBody(cardBody(page, CREW.title).getByRole("radio", { name: "Big" }));
       await cardReply(page).field.fill(WORDS);
       await press(page, GO);
-      await undo(page).hover();
       await tell(`${WITHDRAW_PROMPT} ${CREW.subject}`);
+      await changeWhileResting();
       await expectEndedCard(page, CREW.title, { timeout: 30_000 });
       await expect(reason).toContainText(m.phoneCardsSwipeNotSentClosed());
       await expect(cardBody(page, CREW.title).getByRole("radio", { name: "Big" })).toBeChecked();

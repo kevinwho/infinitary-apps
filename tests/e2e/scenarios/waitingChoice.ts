@@ -5,7 +5,9 @@ import { answering } from "../providerRequest";
  * A first mate that changes a card it put up while a choice pressed on it
  * still waits for Undo (outside issue #2904, "take back a press made by
  * mistake on a card"). Each message names its card by subject, and the
- * stand-in revises or withdraws exactly that card through the real tool.
+ * stand-in revises or withdraws exactly that card through the real tool, once
+ * the spec lets its answer go (`releaseThreadAnswer`): the pointer is on Undo
+ * by then, so the wait cannot end first.
  */
 export const REVISE_PROMPT = "change the card about the";
 export const WITHDRAW_PROMPT = "take down the card about the";
@@ -30,7 +32,7 @@ export const waitingChoice: Scenario =
     for (const card of [HARBOUR, CREW]) {
       if (latestUserTail.includes(`${REVISE_PROMPT} ${card.subject}`))
         return {
-          calls: [
+          threadHeld: [
             {
               name: "emit_card",
               args: {
@@ -49,7 +51,7 @@ export const waitingChoice: Scenario =
         };
       if (latestUserTail.includes(`${WITHDRAW_PROMPT} ${card.subject}`))
         return {
-          calls: [
+          threadHeld: [
             {
               name: "close_card",
               args: { card_id: card.id, reason: "The harbour office moved the survey" },
