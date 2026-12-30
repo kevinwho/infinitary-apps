@@ -249,6 +249,44 @@ describe("a press that closes a card", () => {
   });
 });
 
+/** docs/task-graph.md, "Settings picked at approval": the press sends the picks, 4 seconds later. */
+describe("a waiting plan approval", () => {
+  const PICKS = { actionId: "go", settings: { priority: "high", merging: "own" } } as const;
+  const nothingAsked = async () => ({ answered: 0, of: 0, changed: 0, picked: 0, answers: [] });
+  const approve = async () => {
+    const act = vi.spyOn(window.infinitary.cards, "act");
+    home = [plan("first", { actions: DECIDE.map((one) => ({ ...one, builds: true })) })];
+    state().applyCards(home);
+    state().setBuildSettings("first", PICKS);
+    void state().actOnCard("first", "go", "chrome", undefined, nothingAsked);
+    await settle();
+    // A list from the home while it waits, which clears what is kept for cards that are gone.
+    state().applyCards([...home]);
+    return act;
+  };
+
+  it("sends the build settings picked on it", async () => {
+    const act = await approve();
+    expect(act).not.toHaveBeenCalled();
+    await pass(UNDO_MS);
+    expect(act).toHaveBeenCalledTimes(1);
+    expect(act.mock.calls[0]?.[3]).toMatchObject({ buildSettings: PICKS.settings });
+  });
+
+  it("keeps the picks through Undo, and sends them with the next press", async () => {
+    const act = await approve();
+    state().undoPress();
+    await settle();
+    expect(shownId()).toBe("first");
+    expect(state().buildSettings.first).toEqual(PICKS);
+    void state().actOnCard("first", "go", "chrome", undefined, nothingAsked);
+    await settle();
+    await pass(UNDO_MS);
+    expect(act).toHaveBeenCalledTimes(1);
+    expect(act.mock.calls[0]?.[3]).toMatchObject({ buildSettings: PICKS.settings });
+  });
+});
+
 describe("what goes at once", () => {
   it.each([
     { name: "a choice that opens something", press: () => state().actOnCard("open", "open") },

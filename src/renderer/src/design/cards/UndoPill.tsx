@@ -99,7 +99,7 @@ export function UndoPill({
           background: on ? "var(--bg-3)" : "var(--bg-2)",
           color: "var(--fg-1)",
           fontFamily: "var(--font-ui)",
-          fontSize: "var(--text-s)",
+          fontSize: "var(--text-sm)",
           cursor: "pointer",
           transition:
             "background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out)",

@@ -9,7 +9,7 @@
       "picture": {
         "dark": "card-press-undo-dark.webp",
         "light": "card-press-undo-light.webp",
-        "alt": "Undo · Take the east harbour, with a ring showing the time left, under the next card"
+        "alt": "Undo and Take the east harbour on one button, with a ring showing the time left, under the next card"
       },
       "docsSite": ["cards-and-decisions"],
       "provenance": { "origin": "change" }
