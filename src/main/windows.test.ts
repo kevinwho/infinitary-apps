@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import type { BrowserWindow } from "electron";
+import type { BrowserWindow, WebContents } from "electron";
 import { describe, expect, it, vi } from "vitest";
 import {
   appWindows,
