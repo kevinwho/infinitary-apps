@@ -429,7 +429,7 @@ test("in a browser tab, a lost link brings the card back unsent, and closing the
     browser = await chromium.launch(chromiumLaunchOptions({}));
     const context = await browser.newContext();
     const tab = await context.newPage();
-    await pairTab(launched.page, tab);
+    await pairTab(launched.app, launched.page, tab);
 
     await test.step("the link goes while the choice waits: the card says so and nothing is sent later", async () => {
       await showCard(tab, HARBOUR.title);
