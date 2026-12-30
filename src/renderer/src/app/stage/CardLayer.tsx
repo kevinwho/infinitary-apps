@@ -79,12 +79,11 @@ import {
   FRAME_WATCHDOG_INTERVAL_MS,
   FRAME_WATCHDOG_MISSES,
 } from "../../plugins/frames/frameController";
-import { giveFocusBack, takeFocusFromFrame } from "../../plugins/frames/frameFocus";
+import { giveFocusBack } from "../../plugins/frames/frameFocus";
 import { ConversationCard } from "../ConversationCard";
 import { type CardStage, lendCardStage, notifyCardStage } from "../cardStage";
 import { dictationKeyTakenByPointer } from "../dictationKey";
 import { useCommandKeys } from "../keyHints";
-import { oncePressesHeard, pressesSoFar } from "../presses";
 import { pressedAway } from "../pressLedger";
 import { firstTabbable, lastTabbable } from "../regions";
 import { foldRails, readShellLayout, type ShellLayout, useShellLayout } from "../shellLayout";
@@ -128,6 +127,7 @@ import {
 import { entryCrewmateWorking, entryWorking } from "./entryWorking";
 import type { StackedCardProps } from "./StackedCard";
 import { LoneUndoPress, UndoPress } from "./UndoPress";
+import { useCardFocusRequest } from "./useCardFocusRequest";
 import { useColumnBand, useColumnFocusRequest } from "./useColumnFocus";
 import {
   CARD_COLUMN,
@@ -368,8 +368,6 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   // put-aside card brought back) keeps it, and another column taking focus
   // restores it through useColumnFocusRequest.
   const focusRequest = useShellStore((s) => s.focusRequest);
-  const cardFocusRequest = useShellStore((s) => s.cardFocusRequest);
-  const cardFocusTarget = useShellStore((s) => s.cardFocusTarget);
   const openingSize = {
     cardId,
     defaultCardSize,
@@ -1002,40 +1000,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     };
   }, [cardId]);
 
-  // The card pointed at takes focus once it appears (`focusCard`), unless
-  // the captain began a press since he pointed, which decides where focus
-  // goes (app/presses.ts): heard once every frame the pointing came from has
-  // answered, while the card stays the one shown for that request, and again
-  // from the frame the card takes focus from (`takeFocusFromFrame`). A
-  // request for a card that is no longer the one coming forward is let go,
-  // so it never fires on a later visit.
-  const focusedVisit = useRef(0);
-  useLayoutEffect(() => {
-    if (cardFocusTarget === null) return;
-    if (cardFocusTarget !== cardId) {
-      useShellStore.setState({ cardFocusTarget: null });
-      return;
-    }
-    if (!cardFocusRequest || focusedVisit.current === cardFocusRequest || !stage.revealed) return;
-    const entry = shellRef.current?.querySelector<HTMLElement>('[data-stage-entry="shown"]');
-    if (!entry || entry.inert) return;
-    focusedVisit.current = cardFocusRequest;
-    const { cardFocusPresses: since, cardFocusField } = useShellStore.getState();
-    // On a phone's screen the field would bring its keyboard up over the card.
-    const field = cardFocusField && !phone;
-    oncePressesHeard(() => {
-      if (useShellStore.getState().cardFocusRequest !== cardFocusRequest) return;
-      if (!entry.isConnected || entry.inert || entry.dataset.stageEntry !== "shown") return;
-      if (pressesSoFar() !== since) return;
-      takeFocusFromFrame(entry, (card) => {
-        // The field was only hidden, so its caret is where the captain left it.
-        const own = field && card.querySelector<HTMLElement>("[data-card-reply] textarea");
-        if (own) own.focus({ preventScroll: true });
-        else focusWithRing(card, { preventScroll: true });
-      });
-    });
-    useShellStore.setState({ cardFocusTarget: null });
-  }, [cardFocusTarget, cardFocusRequest, stage.revealed, cardId, phone]);
+  useCardFocusRequest(cardId, stage.revealed, phone, shellRef);
 
   const viewing = viewer !== null && viewer.cardId === cardId ? viewer : null;
   useEffect(() => {

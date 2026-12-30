@@ -11,7 +11,7 @@
         "light": "card-press-undo-light.webp",
         "alt": "Undo · Take the east harbour, with a ring showing the time left, under the next card"
       },
-      "docsSite": ["cards-and-decisions", "keyboard"],
+      "docsSite": ["cards-and-decisions"],
       "provenance": { "origin": "change" }
     }
   ],
