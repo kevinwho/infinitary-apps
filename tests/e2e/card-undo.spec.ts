@@ -1,13 +1,23 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
+import {
+  type Browser,
+  chromium,
+  type ElectronApplication,
+  expect,
+  type Page,
+  test,
+} from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import type { CardAction } from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { chromiumLaunchOptions } from "../helpers/browserChromiumTemp";
+import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
+import { dropDoorConnections, pairTab } from "./pairedBrowser";
 import { dropFiles, pastePictures, promptInput } from "./prompt";
 import { readSavedData } from "./savedData";
 import {
@@ -381,6 +391,65 @@ for (const { name, go } of goings) {
     }
   });
 }
+
+test("in a browser tab, a lost link brings the card back unsent, and closing the tab sends the choice every time", async () => {
+  test.setTimeout(240_000);
+  const TABS = 10;
+  const leg = (index: number) => `Leg ${index} of the survey`;
+  const userDataDir = seeded([
+    { ...HARBOUR, actions: choice(GO) },
+    ...Array.from({ length: TABS }, (_, index) => ({
+      id: `leg-${index}`,
+      title: leg(index),
+      actions: choice(GO),
+    })),
+  ]);
+  const port = await claimedPort();
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    env: { INFINITARY_BROWSER_DOOR_PORT: String(port) },
+  });
+  let browser: Browser | undefined;
+  try {
+    browser = await chromium.launch(chromiumLaunchOptions({}));
+    const context = await browser.newContext();
+    const tab = await context.newPage();
+    await pairTab(launched.page, tab);
+
+    await test.step("the link goes while the choice waits: the card says so and nothing is sent later", async () => {
+      await showCard(tab, HARBOUR.title);
+      await press(tab, GO);
+      await undo(tab).hover();
+      await dropDoorConnections(launched.app, port, tab);
+      await expect(undo(tab)).toHaveCount(0);
+      await showCard(tab, HARBOUR.title);
+      const [reason = ""] = m.phoneCardsSwipeNotSentOutOfReach({ computer: "|" }).split("|");
+      await expect(shownEntry(tab).getByRole("alert")).toContainText(reason);
+      await pastTheWait(tab);
+      expect(recorded(userDataDir)).toEqual({});
+    });
+
+    await test.step("a tab closed during the wait sends its choice, ten times of ten", async () => {
+      const address = tab.url();
+      const sent: Record<string, string> = {};
+      for (let index = 0; index < TABS; index++) {
+        const next = await context.newPage();
+        await next.goto(address);
+        await expect(promptInput(next)).toBeEnabled({ timeout: 30_000 });
+        await showCard(next, leg(index));
+        await press(next, GO);
+        await expect(undo(next)).toBeVisible();
+        await next.close();
+        sent[`leg-${index}`] = "go";
+        await expect.poll(() => recorded(userDataDir), { timeout: 3_000 }).toEqual(sent);
+      }
+    });
+  } finally {
+    await browser?.close();
+    await launched.close();
+  }
+});
 
 test("a row handled in the list waits with Undo in the count's place, and Undo lights it again", async () => {
   const userDataDir = seeded([
