@@ -764,6 +764,16 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "the rest are counted as more, stay due and come on the next beat; each task's record holds them (tasks by key); raise the number in a change that says why",
     },
   },
+  // A long task's messages can pass what one turn's context holds beside its brief
+  // (docs/delivery-rigor.md, "What a new conversation is told again").
+  "src/core/orchestrator/restartTold.ts": {
+    TOLD_WHOLE_MAX: physical(
+      "a message past it is cut to its opening, never left out; the turn says so and names the read of the task record that gives it whole",
+    ),
+    TOLD_CUT_MAX: physical(
+      "the cut message gives its whole length and time, for the read of the task record that gives it whole",
+    ),
+  },
   "src/core/orchestrator/scheduleTimes.ts": {
     MISSED_COUNT_CAP: physical("none in practice: a longer gap reads as 10,000 missed"),
   },

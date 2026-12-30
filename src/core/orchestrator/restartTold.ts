@@ -143,6 +143,7 @@ function steerEntry(
     .join("\n");
   if (!text) return undefined;
   const captain = event.actor === "captain";
+  // i18n-exempt: served to the crewmate, never shown to a person
   return {
     at: event.at,
     who: captain ? "the captain" : "the first mate",
@@ -161,6 +162,7 @@ function steerEntry(
 function move(event: TaskEvent): ToldEntry | undefined {
   const reason = backlogReasonOf(event);
   if (reason)
+    // i18n-exempt: served to the crewmate, never shown to a person
     return {
       at: event.at,
       who: reason.who,
@@ -173,6 +175,7 @@ function move(event: TaskEvent): ToldEntry | undefined {
   const cites = typeof words === "string";
   const text = cites ? words : cleared;
   if (typeof text !== "string" || !text.trim()) return undefined;
+  // i18n-exempt: served to the crewmate, never shown to a person
   return {
     at: event.at,
     who: "the first mate",
@@ -233,7 +236,9 @@ export function restartToldWords(
           hour: "numeric",
           minute: "2-digit",
         });
+        // i18n-exempt: served to the crewmate, never shown to a person
         const lead = `[${capitalized(entry.who)}, ${when}${entry.how ? `, ${entry.how}` : ""}]`;
+        // i18n-exempt: served to the crewmate, never shown to a person
         return whole.has(entry)
           ? `${lead}\n${entry.text}`
           : `${lead}\n${entry.text.slice(0, TOLD_CUT_MAX)} … (cut: ${entry.text.length} characters, at ${entry.at})`;

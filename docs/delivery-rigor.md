@@ -1707,7 +1707,9 @@ The answer to a withdrawal names the open parts that carry an override of their 
 
 ### What a new conversation is told again
 
-A hold on publishing given after the work began has to reach the conversation an update opens (outside request #3666), so the first turn of a conversation that replaces the task's earlier one also carries, between the brief and the Already allowed list (`restartTold.ts`):
+A hold on publishing given after the work began has to reach the conversation an update opens (outside request #3666),
+so the first turn of a conversation that replaces the task's earlier one also carries,
+between the brief and the Already allowed list (`restartTold.ts`):
 
 - the goal and constraints as they stand, which replace the brief's where the two differ;
 - everything the captain and the first mate told the task, from the Crewmate tab, a card or a steer, oldest first, with who said it and when;
@@ -1716,7 +1718,11 @@ A hold on publishing given after the work began has to reach the conversation an
 It is read from the task's timeline as the turn is composed and never saved, as the list is.
 A message still waiting on the lane is left out, since it arrives on its own; the app's own notices are left out too.
 A review's restart carries no goal and no handoff, since its current assignment holds them.
-Up to 40,000 characters are served whole (`TOLD_WHOLE_MAX`), the captain's words before the first mate's and the newest first; an entry past that is cut to its opening and says so, with where to read it whole, and none is left out.
+Up to 40,000 characters are served whole (`TOLD_WHOLE_MAX`),
+the captain's words before the first mate's and the newest first;
+an entry past that is cut to its opening and says so,
+with where to read it whole,
+and none is left out.
 The crewmate judges which words still hold; the app reads none of them and holds no push on them.
 A fold does not serve these words again: its line sends the crewmate to its record.
 
