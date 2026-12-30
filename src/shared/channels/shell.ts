@@ -427,8 +427,8 @@ export const shellChannels = {
     request: z.tuple([windowFenceSchema.shape.token]),
     response: okSchema,
   },
-  // The window sent what it still held as the app quits (`inf:window:leaving`,
-  // src/main/leavingWindows.ts).
+  // The window sent what it still held as the app quits or shows another first mate
+  // (`inf:window:leaving`, src/main/leavingWindows.ts).
   "inf:window:left": {
     effect: "read",
     surface: "host",

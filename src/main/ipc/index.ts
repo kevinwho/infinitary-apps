@@ -69,7 +69,7 @@ import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import type { VoiceHelper } from "../voice/voiceHelper";
 import { controlWindow, windowState } from "../windowControls";
 import { setWindowSolid } from "../windowMaterial";
-import { pushWindows, startsOver } from "../windows";
+import { pushWindows, refusePressStartingOver } from "../windows";
 import { markDownload } from "./downloadMark";
 import { eventBatch } from "./eventBatch";
 import { pictureFile } from "./pictureSave";
@@ -190,10 +190,7 @@ export function registerIpc(options: IpcOptions): void {
     // What only this program asks of the first mate, such as a held link, never reaches the page.
     if (PROGRAM_ONLY_CHANNELS.has(channel)) continue;
     forwardInvoke(channel, rendererSource, (name, args, sender) => {
-      // A page leaving for another first mate's sends what it held as it goes, which would now
-      // reach that one: refused here, the card stays open where it was pressed.
-      if (startsOver(sender) && name in CHANGE_PRESSES)
-        throw new Error("This window now shows another first mate");
+      refusePressStartingOver(sender, name);
       return shell.dispatch(name, args as unknown[], viewerOf(sender));
     });
   }
@@ -528,7 +525,7 @@ export function registerIpc(options: IpcOptions): void {
     return { ok: true as const };
   });
 
-  // The window sent what it held as the app quits (../leavingWindows.ts).
+  // The window sent what it held as the app quits or shows another first mate (../leavingWindows.ts).
   handleInvoke("inf:window:left", rendererSource, (event) => {
     leavingWindows.left(event.sender.id);
     return { ok: true as const };

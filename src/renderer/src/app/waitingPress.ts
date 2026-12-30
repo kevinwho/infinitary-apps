@@ -1,6 +1,7 @@
 import type { KeyPress } from "@shared/keyboard";
 import { historyKey } from "../design/core/composerKeys";
 import { thisDesktop } from "../design/core/desktop";
+import { phoneLayoutNow } from "../phone/phoneLayout";
 import { useShellStore } from "./store";
 
 /**
@@ -50,6 +51,11 @@ export function followWaitingPress(): () => void {
   // `pagehide` is the last a closing window, tab or a reload runs. Its request leaves within the
   // event, and one that does not get through leaves the card open.
   const close = () => void useShellStore.getState().letPressGo();
+  // A phone suspends a page left for another app or a locked screen, often with no `pagehide`.
+  // A desktop browser's tab goes on in the background, so its time does too.
+  const hidden = () => {
+    if (document.visibilityState === "hidden" && phoneLayoutNow()) close();
+  };
   // A quit ends the first mate before it closes the window, so it asks first and waits for this.
   const stopLeaving = window.infinitary.app.onLeaving(() => useShellStore.getState().letPressGo());
   const stopFollowing = useShellStore.subscribe((state, before) => {
@@ -58,11 +64,13 @@ export function followWaitingPress(): () => void {
   window.addEventListener("input", typed, true);
   window.addEventListener("keydown", down, true);
   window.addEventListener("pagehide", close);
+  document.addEventListener("visibilitychange", hidden);
   return () => {
     stopLeaving();
     stopFollowing();
     window.removeEventListener("input", typed, true);
     window.removeEventListener("keydown", down, true);
     window.removeEventListener("pagehide", close);
+    document.removeEventListener("visibilitychange", hidden);
   };
 }

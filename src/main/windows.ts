@@ -1,3 +1,4 @@
+import { CHANGE_PRESSES } from "@shared/changePresses";
 import { BrowserWindow, type WebContents } from "electron";
 import { isTaskBrowserWindow } from "./host/taskBrowser";
 import { isMediaProbeWindow } from "./mediaProbe";
@@ -71,8 +72,15 @@ export function startWindowsOver(): void {
   }
 }
 
-/** Whether a window's page is one that is about to go (`startWindowsOver`). */
-export const startsOver = (contents: WebContents): boolean => startingOver.has(contents);
+/**
+ * Refuses a press from a page that is about to go (`startWindowsOver`). It sends what it held as
+ * it goes, which would reach the first mate the window shows next: refused, the card stays open
+ * where it was pressed.
+ */
+export function refusePressStartingOver(contents: WebContents, channel: string): void {
+  if (startingOver.has(contents) && channel in CHANGE_PRESSES)
+    throw new Error("This window now shows another first mate");
+}
 
 /** The app windows a push reaches now: each open one but a window starting over (`startWindowsOver`). */
 export function pushWindows(): BrowserWindow[] {
@@ -161,6 +169,17 @@ const overlayWindows = new WeakSet<BrowserWindow>();
  */
 export function markOverlayWindow(win: BrowserWindow): void {
   overlayWindows.add(win);
+}
+
+/**
+ * The pages to ask for what they hold before their first mate stops or the
+ * window leaves it (./leavingWindows.ts). The card overlay never says whether
+ * it holds any (its page follows no unsent words), so it is asked whenever it is open.
+ */
+export function windowsHolding(holdsWords: (windowId: number) => boolean): WebContents[] {
+  return pushWindows()
+    .filter((win) => overlayWindows.has(win) || holdsWords(win.webContents.id))
+    .map((win) => win.webContents);
 }
 
 export function isOverlayWindow(win: BrowserWindow): boolean {

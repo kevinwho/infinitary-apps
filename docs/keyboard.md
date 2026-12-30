@@ -466,6 +466,7 @@ The main process's own commands, the size keys, are never refused by the page.
 - `message.take-back`, Revert your last message, takes back the newest message while it may be, as the revert icon beside it does (`docs/composer.md` "Taking back").
   It refuses past one minute after the message was sent, once it is taken back, and on a view of another Mac whose changes are off.
 - `cards.undo`, Undo your last choice on a card, takes back a choice that has not been sent yet, as Undo in the card count's place does.
+  It refuses while no choice waits, and says only that.
   It refuses once 4 seconds have passed and the choice was sent.
 - `settings.community`,
   Open Community,

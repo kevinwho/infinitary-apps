@@ -183,8 +183,8 @@ import {
   confirmationWindow,
   lentConfirmationWindow,
   mainWindowOpen,
-  pushWindows,
   startWindowsOver,
+  windowsHolding,
 } from "./windows";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
@@ -1341,6 +1341,7 @@ export async function startApp(
         appVersion:
           (!app.isPackaged && settingFrom(process.env, "UPDATE_CURRENT_VERSION")?.trim()) ||
           app.getVersion(),
+        windowsLeave: () => leavingWindows.ask(windowsHolding((id) => shell.windowHoldsWords(id))),
         restartWindows: startWindowsOver,
         relaunch: (how) => {
           // Start it here is asked for one start: no later one carries it on.
@@ -1632,14 +1633,7 @@ export async function startApp(
       reopen = opened.reopen;
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
 
-      deferCoreDisposal(app, async () => {
-        // A choice waiting for Undo is sent while the first mate can still take it.
-        const holding = pushWindows()
-          .map((win) => win.webContents)
-          .filter(({ id }) => shell.windowHoldsWords(id));
-        await leavingWindows.ask(holding);
-        await shell.dispose();
-      });
+      deferCoreDisposal(app, () => shell.dispose());
       // Only once a quit stops the first mate in order: an earlier restart would read as a crash
       // to the next start. An install that already moved this copy away is seen just the same.
       followInstall(() => {

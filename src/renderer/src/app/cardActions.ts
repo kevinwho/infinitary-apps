@@ -1121,6 +1121,8 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         if (empty && (!answers?.length || !(reading?.picked || get().unsentPicks[cardId]))) return;
         const drawn = await marked;
         drawnFit([...images, ...drawn]);
+        // Send my answers is a press, so one that waits goes first; a plain reply ends no wait.
+        if (answersAlone) get().pressGoesNow(cardId);
         // The window's project filter rides a reply too: the first mate hears
         // it under its own card, a crewmate's ignores it (docs/project-focus.md).
         const filter = messageProjectFilter();

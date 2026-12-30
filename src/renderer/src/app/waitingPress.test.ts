@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
 import { endedCloseOf, endedCornerOf, endedLineOf } from "@shared/endedCard";
 import * as m from "@shared/i18n/messages.generated";
+import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UNDO_MS } from "./pressWait";
 import { listRests, stackOf } from "./stack";
@@ -69,6 +70,12 @@ class Page extends EventTarget {
 let home: Card[];
 let sent: string[];
 let page: Page;
+const pageWith = (attribute?: string) => ({
+  getAttribute: () => null,
+  hasAttribute: (name: string) => name === attribute,
+});
+/** The page's document: whether it is hidden, and the marks a paired browser's page carries. */
+let view: EventTarget & { visibilityState: string; documentElement: object };
 let quitting: () => Promise<unknown>;
 let stop: () => void;
 
@@ -81,7 +88,7 @@ beforeEach(() => {
     (what: string) =>
     async (id: string, ...rest: unknown[]) => {
       sent.push(`${what} ${id}${typeof rest[0] === "string" ? ` ${rest[0]}` : ""}`);
-      if (what !== "minimize") home = home.filter((one) => one.id !== id);
+      if (what !== "minimize" && what !== "reply") home = home.filter((one) => one.id !== id);
       return {};
     };
   page = Object.assign(new Page(), {
@@ -91,6 +98,7 @@ beforeEach(() => {
         noteDone: answer("done"),
         minimize: answer("minimize"),
         close: answer("close"),
+        reply: answer("reply"),
         list: async () => home,
         thread: async () => ({ messages: [] }),
       },
@@ -103,7 +111,13 @@ beforeEach(() => {
       },
     }),
   });
+  view = Object.assign(new EventTarget(), {
+    visibilityState: "visible",
+    documentElement: pageWith(),
+  });
   vi.stubGlobal("window", page);
+  vi.stubGlobal("document", view);
+  vi.stubGlobal("HTMLElement", class {});
   stop = followWaitingPress();
   state().applyCards(home);
 });
@@ -205,6 +219,24 @@ describe("a press that closes a card", () => {
     await settle();
     expect(sent).toEqual(["choose first go", "close second"]);
     expect(state().waitingPress).toBeNull();
+  });
+
+  it("goes before Send my answers on an ended card, and stays for a plain reply", async () => {
+    home = [plan("first"), endedCard("second"), plan("third")];
+    state().applyCards(home);
+    void state().actOnCard("first", "go");
+    await settle();
+    state().setReplyDraft("third", WORDS);
+    await state().sendReply("third");
+    expect(sent.map((one) => one.split(" ").slice(0, 2).join(" "))).toEqual(["reply third"]);
+    const answers = [{ name: "harbour", values: ["south"], changed: true }];
+    const picked = async () => ({ answered: 1, of: 1, changed: 1, picked: 1, answers });
+    await state().sendReply("second", picked, true);
+    expect(sent.map((one) => one.split(" ").slice(0, 2).join(" "))).toEqual([
+      "reply third",
+      "choose first",
+      "reply second",
+    ]);
   });
 
   it("is not ended by a reply typed on another card", async () => {
@@ -323,6 +355,26 @@ describe("a window that goes", () => {
     // Read with no turn given to the page: a closing one has none.
     expect(sent).toEqual(["choose first go"]);
   });
+
+  // The approved plan has a phone's app send as it leaves the front, and the browser page's phone
+  // layout follow the desktop's rule.
+  it.each([
+    { layout: "phone", narrow: true, now: ["choose first go"] },
+    { layout: "desktop", narrow: false, now: [] },
+  ])(
+    "hidden, sends the waiting press at once in the $layout layout alone",
+    async ({ narrow, now }) => {
+      view.documentElement = pageWith(IN_BROWSER_ATTRIBUTE);
+      Object.assign(page, { matchMedia: () => ({ matches: narrow }) });
+      void state().actOnCard("first", "go");
+      await settle();
+      view.dispatchEvent(new Event("visibilitychange"));
+      expect(sent).toEqual([]);
+      view.visibilityState = "hidden";
+      view.dispatchEvent(new Event("visibilitychange"));
+      expect(sent).toEqual(now);
+    },
+  );
 
   it("answers a quit once the waiting press has been taken", async () => {
     void state().actOnCard("first", "go");
