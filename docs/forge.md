@@ -2124,7 +2124,7 @@ Where the host requests no one on ready and the names are only who its rules let
 
 While the offered change is that draft,
 the merge card's button reads "Send for review",
-the fact strip's pull request reads "draft · your click marks it ready",
+the fact strip's pull request reads "draft, your click marks it ready",
 and its Approval state says what the click does:
 "your click asks @alice and @acme/web-owners (code owners),
 then merges once they approve",

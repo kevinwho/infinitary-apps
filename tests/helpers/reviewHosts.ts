@@ -184,7 +184,7 @@ export function gitlabReviewHost(rules: GitLabRules): ScriptedHost {
             branch: body.source_branch,
             body: body.description,
             title: body.title,
-            draft: /^Draft: /.test(body.title),
+            draft: /^Draft: /.test(body.title ?? ""),
           });
           host.writes.push(`opened${host.draft ? " as a draft" : " ready for review"}`);
           return { status: 201, json: request() };
