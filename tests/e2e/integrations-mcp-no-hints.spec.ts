@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { sentenceCase } from "@shared/sentenceCase";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { INTEGRATIONS_MCP_WORDS } from "../../src/shared/integrations";
 import { serveSignInNotes } from "../helpers/mcpSignInStandIn";
@@ -81,7 +82,7 @@ test("MCP servers that send no cache hints are added and stay connected", async 
   };
   const working = async (id: string) => {
     await expect(row(id)).toHaveAttribute("data-integration-state", "ok", { timeout: 30_000 });
-    await expect(row(id)).toContainText(INTEGRATIONS_MCP_WORDS.connected);
+    await expect(row(id)).toContainText(sentenceCase(INTEGRATIONS_MCP_WORDS.connected));
     await expect(
       tab.locator(`[data-integration-actions="${id}"] [data-integration-action="list_notes"]`),
     ).toBeVisible();
