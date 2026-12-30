@@ -3,6 +3,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { useSyncExternalStore } from "react";
 import { cardStage, cardStageUnreadSnapshot, subscribeCardStage } from "../app/cardStage";
 import { newCardIndex, newCardOrigin, stackOf, unreadAround } from "../app/stack";
+import { UndoPress } from "../app/stage/UndoPress";
 import { useShellStore } from "../app/store";
 import { RowMenu } from "../design/core/RowMenu";
 import { CHECK, CHEVRON } from "./icons";
@@ -11,6 +12,7 @@ import { CHECK, CHEVRON } from "./icons";
  * The pager beside the message box (design skill PhoneView): two chevrons
  * around the count, which opens the current titles, and "N new". It drives
  * the card layer's own paging (`app/cardStage.ts`), as the window's keys do.
+ * While a press can be taken back, Undo stands in its place, after the last card too.
  */
 export function PhonePager() {
   const cards = useShellStore((s) => s.cards);
@@ -21,7 +23,14 @@ export function PhonePager() {
   const newPass = useShellStore((s) => s.newPass);
   const lightListRow = useShellStore((s) => s.lightListRow);
   useSyncExternalStore(subscribeCardStage, cardStageUnreadSnapshot);
+  const undoes = useShellStore((s) => s.waitingPress !== null);
   const shown = stackOf({ cards, heldBackCardIds, records });
+  if (undoes)
+    return (
+      <div className="phone-pager" data-phone-undo="">
+        <UndoPress short />
+      </div>
+    );
   if (shown.length < 2) return null;
   const index = Math.min(cardIndex, shown.length - 1);
   const visibleId = cardStage()?.visibleId;

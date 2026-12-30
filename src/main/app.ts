@@ -120,6 +120,7 @@ import { followInstall, startInstalledCopy } from "./installedCopy";
 import { broadcast, registerIpc } from "./ipc";
 import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
+import { leavingWindows } from "./leavingWindows";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
@@ -182,6 +183,7 @@ import {
   confirmationWindow,
   lentConfirmationWindow,
   mainWindowOpen,
+  pushWindows,
   startWindowsOver,
 } from "./windows";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
@@ -1630,7 +1632,14 @@ export async function startApp(
       reopen = opened.reopen;
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
 
-      deferCoreDisposal(app, () => shell.dispose());
+      deferCoreDisposal(app, async () => {
+        // A choice waiting for Undo is sent while the first mate can still take it.
+        const holding = pushWindows()
+          .map((win) => win.webContents)
+          .filter(({ id }) => shell.windowHoldsWords(id));
+        await leavingWindows.ask(holding);
+        await shell.dispose();
+      });
       // Only once a quit stops the first mate in order: an earlier restart would read as a crash
       // to the next start. An install that already moved this copy away is seen just the same.
       followInstall(() => {

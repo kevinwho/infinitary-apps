@@ -1000,6 +1000,10 @@ export class Shell {
     if (!holds) this.shownView()?.view.noticed();
   }
 
+  windowHoldsWords(windowId: number): boolean {
+    return this.unsent.holds(windowId);
+  }
+
   /** The Mac woke. */
   resumed(): void {
     const core = this.core();

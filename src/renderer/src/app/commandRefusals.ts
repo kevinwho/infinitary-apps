@@ -622,6 +622,7 @@ const REFUSALS: Readonly<
       ? m.shellCardSearchUpdateThere({ mac: s.thisMac.name })
       : m.refuseFirstMateNotWorking();
   },
+  "cards.undo": (s) => (s.waitingPress ? null : m.refuseNoChoiceToUndo()),
   // Only the newest message, for a minute after it was sent, from a window that may change things.
   "message.take-back": (s) =>
     changesOff(s.thisMac) && isView(s.thisMac)

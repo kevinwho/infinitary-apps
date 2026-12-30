@@ -71,6 +71,9 @@ export function startWindowsOver(): void {
   }
 }
 
+/** Whether a window's page is one that is about to go (`startWindowsOver`). */
+export const startsOver = (contents: WebContents): boolean => startingOver.has(contents);
+
 /** The app windows a push reaches now: each open one but a window starting over (`startWindowsOver`). */
 export function pushWindows(): BrowserWindow[] {
   return appWindows().filter(

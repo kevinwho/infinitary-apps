@@ -58,10 +58,14 @@ export type CardViewSwitch = {
  * Whether the stack draws its lane under the card: the pager's, for two or
  * more entries, or the view switch's. A maximized card stops short of that
  * lane by this same rule (`app/stage/CardLayer.tsx`), so the two never
- * disagree about a lone card under its switch.
+ * disagree about a lone card under its switch. Undo stands in the pager's
+ * place, so a lone card has the lane for it too.
  */
-export const drawsLane = (count: number, viewSwitch: CardViewSwitch | undefined): boolean =>
-  count > 1 || viewSwitch !== undefined;
+export const drawsLane = (
+  count: number,
+  viewSwitch: CardViewSwitch | undefined,
+  undo = false,
+): boolean => count > 1 || viewSwitch !== undefined || undo;
 
 /** The switch's icon side, px: each icon is drawn on a grid of this many units. */
 const SWITCH_ICON = 16;
@@ -234,6 +238,8 @@ export type CardStackProps = {
   viewSwitch?: CardViewSwitch | undefined;
   /** Whether the stack may draw its lane; the phone layout keeps its pager beside the message box. */
   lane?: boolean;
+  /** Undo for the press just made, in place of the count and the arrows while it stands. */
+  undo?: React.ReactNode;
   /** The view this pager sits under; in columns it sits under the stack. */
   pagerView?: CardStageView;
 };
@@ -260,8 +266,10 @@ export function CardStack({
   envelopeHeight,
   viewSwitch,
   lane = true,
+  undo,
   pagerView = "stack",
 }: CardStackProps) {
+  const undoes = Boolean(undo);
   const showCardCount = pagerView !== "stack";
   const unread = unreadBefore + unreadAfter + Number(unreadCurrent);
   // Once "N new" has shown each new card besides the shown one it goes away,
@@ -284,7 +292,7 @@ export function CardStack({
       >
         <div style={{ position: "relative" }}>{children}</div>
       </div>
-      {lane && drawsLane(count, viewSwitch) && (
+      {lane && drawsLane(count, viewSwitch, undoes) && (
         <div
           data-card-pager-lane=""
           data-card-pager={count > 1 ? "" : undefined}
@@ -323,16 +331,17 @@ export function CardStack({
                 <ViewSegments viewSwitch={viewSwitch} />
               </span>
             )}
-            {count > 1 && (
-              // The count and the arrows share one cell, the one not in use
+            {(count > 1 || undoes) && (
+              // Undo, the count and the arrows share one cell, those not in use
               // hidden, so the switch and the badge stay put as the view changes.
               <div style={{ display: "grid", justifyItems: "center", alignItems: "center" }}>
+                {undoes && <span style={{ gridArea: "1 / 1", display: "flex" }}>{undo}</span>}
                 <span
                   data-card-list-count={showCardCount ? "" : undefined}
-                  aria-hidden={showCardCount ? undefined : true}
+                  aria-hidden={showCardCount && !undoes ? undefined : true}
                   style={{
                     gridArea: "1 / 1",
-                    visibility: showCardCount ? "visible" : "hidden",
+                    visibility: showCardCount && !undoes ? "visible" : "hidden",
                     fontFamily: "var(--font-ui)",
                     fontSize: "var(--text-sm)",
                     color: "var(--fg-3)",
@@ -348,7 +357,7 @@ export function CardStack({
                     display: "flex",
                     alignItems: "center",
                     gap: 6,
-                    visibility: showCardCount ? "hidden" : "visible",
+                    visibility: showCardCount || undoes ? "hidden" : "visible",
                   }}
                 >
                   <PagerArrows

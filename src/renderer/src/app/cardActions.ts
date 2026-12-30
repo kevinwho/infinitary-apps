@@ -4,7 +4,7 @@ import type { AttachedFile } from "@shared/attachments";
 import { hasBuildMenu } from "@shared/buildMenu";
 import type { StoredBuildSettings } from "@shared/buildSettings";
 import { broughtOverCleared } from "@shared/cardDrafts";
-import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
+import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import type { CardNote } from "@shared/cardNotes";
 import type {
   Card,
@@ -24,6 +24,7 @@ import {
   cardQuestionsBytes,
   withAnythingElse,
 } from "@shared/cards";
+import type { ChangePress } from "@shared/changePresses";
 import {
   COMPOSER_NOTICE_WORDS,
   type ComposerNotice,
@@ -33,6 +34,7 @@ import {
 } from "@shared/composer";
 import { deviceArrival } from "@shared/deviceArrival";
 import * as m from "@shared/i18n/messages.generated";
+import { wordedCardText } from "@shared/i18n/said";
 import { integrationSignIn, openedSection } from "@shared/integrations";
 import {
   messagePicturesGo,
@@ -65,9 +67,10 @@ import { endedUnsent, onceDraftsSettle } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { picturesRefusal, takePictures, takesAnyFiles, takesPictureSets } from "./composer";
 import { withDraftAnswers } from "./draftSync";
-import { sendPress } from "./predictedCards";
+import { type PressAnswer, type PressHold, sendPress } from "./predictedCards";
 import { pressesSoFar } from "./presses";
 import type { ThreadLine } from "./pressLedger";
+import { choiceWaits, type WaitCard } from "./pressWait";
 import { messageProjectFilter } from "./projectFocus";
 import { pickProjectFolder } from "./projectFolder";
 import {
@@ -265,6 +268,39 @@ export function leaveCard(
     : window.infinitary.cards.minimize(cardId, true);
 }
 
+/** The version of a card a press stood on, which the wait before its send holds it to (./pressWait.ts). */
+const pressedCard = (card: Card, mounted: CardMount | undefined): WaitCard => {
+  const { lifecycleId, offerId } = mounted ?? card;
+  return {
+    id: card.id,
+    lifecycle: lifecycleId,
+    offer: offerId,
+    ...(card.ended ? { ended: true } : {}),
+  };
+};
+
+/**
+ * Holds a press for Undo and answers with its request once that has left, or with nothing once it
+ * was taken back or dropped. A press the window draws nothing of leaves at once. The request is
+ * handed over inside an object, since a promise answered with a promise would wait for it.
+ */
+function onceSent<T>(
+  get: ShellGet,
+  press: Omit<PressHold, "send" | "ended">,
+  send: () => Promise<T>,
+): Promise<{ sending: Promise<T> } | undefined> {
+  return new Promise((resolve) => {
+    const go = () => {
+      const sending = send();
+      resolve({ sending });
+      return sending;
+    };
+    if (get().holdPress({ ...press, send: go, ended: () => resolve(undefined) })) return;
+    get().pressGoesNow(press.card.id);
+    void go();
+  });
+}
+
 /** Sends a card's leave, whose refusal the card says once it is back in its place. */
 export async function leaveSaying(
   set: ShellSet,
@@ -416,6 +452,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
     pass: string,
     send: () => Promise<string | undefined>,
   ): Promise<void> => {
+    get().pressGoesNow(cardId);
     const request = { actionId: pass };
     set((s) => ({
       pendingCardActions: { ...s.pendingCardActions, [cardId]: request },
@@ -532,16 +569,20 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       let held = source === "chrome" && collect ? heldIn(cardId) : undefined;
       if (held && !heldCanGo(cardId, held)) return;
       if (held && !homeCarries()) held = undefined;
-      const request = { actionId, ...(held ? { carries: true as const } : {}) };
+      // One that waits leaves the field as it stands until it is sent, so Undo shows it unchanged.
+      const waits = choiceWaits(offered, chosen, source);
+      const carrying = { actionId, ...(held ? { carries: true as const } : {}) };
+      let request: { actionId: string; carries?: true } = waits ? { actionId } : carrying;
       const submission = submissionFor(mounted, input);
       set((s) => ({
         pendingCardActions: { ...s.pendingCardActions, [cardId]: request },
         cardActionErrors: withoutKey(s.cardActionErrors, cardId),
       }));
       const marked = held ? markedPictures(cardId, held.notes) : undefined;
-      if (held) takeHeld(cardId);
+      if (held && !waits) takeHeld(cardId);
       const putBack = held && restoreHeld.bind(null, cardId, held);
-      let sentHeld = false;
+      /** The field holds what it held: nothing was taken yet, or it left with the press. */
+      let sentHeld = waits;
       /** The press took its card off the stage, so only the card itself can say it was refused. */
       let left = false;
       try {
@@ -614,10 +655,41 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
           }
           if (pick.kind === "refused") throw new Error(pick.text);
         }
-        const sending = sendPress(
-          () => window.infinitary.cards.act(cardId, actionId, source, sent, submission),
-          putBack,
-        );
+        const send = (): Promise<
+          PressAnswer<Awaited<ReturnType<typeof window.infinitary.cards.act>>>
+        > =>
+          sendPress(
+            () => window.infinitary.cards.act(cardId, actionId, source, sent, submission),
+            putBack,
+          );
+        let sending: ReturnType<typeof send>;
+        if (waits && chosen) {
+          const gone = await onceSent(
+            get,
+            {
+              card: pressedCard(offered, mounted),
+              change: { kind: "choose", card: cardId, action: actionId },
+              label: wordedCardText(chosen.label, offered.body, chosen.labelSaid),
+            },
+            () => {
+              if (held) {
+                takeHeld(cardId);
+                sentHeld = false;
+                if (get().pendingCardActions[cardId] === request)
+                  set((s) => ({
+                    pendingCardActions: { ...s.pendingCardActions, [cardId]: carrying },
+                  }));
+                request = carrying;
+              }
+              return send();
+            },
+          );
+          if (!gone) return;
+          sending = gone.sending;
+        } else {
+          get().pressGoesNow(cardId);
+          sending = send();
+        }
         left = !get().cards.some((card) => card.id === cardId);
         const pressed = await sending;
         if ("lost" in pressed) {
@@ -765,18 +837,34 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       noteCardPress([cardId]);
       const card = get().cards.find((entry) => entry.id === cardId);
       if (!card?.ended) {
+        get().pressGoesNow(cardId);
         void leaveSaying(set, cardId, () => leaveCard(card, cardId, mounted));
         return;
       }
       void onceDraftsSettle(async () => {
-        if (endedUnsent(get(), card))
+        if (endedUnsent(get(), card)) {
+          get().pressGoesNow(cardId);
           return leaveSaying(set, cardId, () => window.infinitary.cards.minimize(cardId, true));
+        }
         // Otherwise its minus is Close, like its button: what only this window holds,
         // words an older home counts as nothing included, goes through the same press.
         // Only a home that takes the field's notes, files and pictures gets them as a press.
         const words = withAnythingElse([], get().replyDrafts[cardId] ?? "").length > 0;
-        if (words || (heldIn(cardId) && homeCarries())) await get().pressNote(cardId, mounted);
-        else await leaveSaying(set, cardId, () => leaveCard(card, cardId, mounted));
+        if (words || (heldIn(cardId) && homeCarries())) {
+          await get().pressNote(cardId, mounted);
+          return;
+        }
+        // An older home's minus does not say it closes, so it goes at once, as a put aside does.
+        if (card.corner?.operation !== "read") {
+          get().pressGoesNow(cardId);
+          await leaveSaying(set, cardId, () => leaveCard(card, cardId, mounted));
+          return;
+        }
+        const change: ChangePress = { kind: "close", card: cardId, corner: true };
+        const hold = { card: pressedCard(card, mounted), change, label: m.cardEndedClose() };
+        await onceSent(get, hold, () =>
+          leaveSaying(set, cardId, () => leaveCard(card, cardId, mounted)),
+        );
       });
     },
     pressNote: async (cardId, mounted, input) => {
@@ -788,20 +876,20 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         return;
       }
       noteCardPress([cardId]);
+      const card = get().cards.find((entry) => entry.id === cardId);
+      if (!card) return;
       // What else waits in the field goes too, as the reply under the note, to a home that takes it.
       let held = heldIn(cardId);
       if (held && !heldCanGo(cardId, held)) return;
       if (held && !homeCarries()) held = undefined;
-      const request = {
-        actionId: NOTE_DONE_ACTION_ID,
-        ...(held ? { carries: true as const } : {}),
-      };
+      const actionId = NOTE_DONE_ACTION_ID;
+      let request: { actionId: string; carries?: true } = { actionId };
       set((s) => ({
         pendingCardActions: { ...s.pendingCardActions, [cardId]: request },
         cardActionErrors: withoutKey(s.cardActionErrors, cardId),
       }));
       const marked = held ? markedPictures(cardId, held.notes) : undefined;
-      if (held) takeHeld(cardId);
+      let taken = false;
       try {
         // The words in the card's one field ride the note's own button as they
         // ride any choice (INF-924), and leave the field once the press went.
@@ -811,15 +899,38 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         }
         const carried = held && marked ? await carriedOf(marked, held) : undefined;
         const words = answers.length > 0 || carried ? { answers, ...carried } : undefined;
-        const pressed = await sendPress(
-          () => window.infinitary.cards.noteDone(cardId, submissionFor(mounted, input), words),
-          held && restoreHeld.bind(null, cardId, held),
+        const submission = submissionFor(mounted, input);
+        const left = await onceSent(
+          get,
+          {
+            card: pressedCard(card, mounted),
+            change: { kind: "close", card: cardId },
+            label: card.noteDone ? wordedNoteDone(card.noteDone).label : m.cardGotIt(),
+          },
+          () => {
+            if (held) {
+              takeHeld(cardId);
+              taken = true;
+              const carrying = { actionId, carries: true as const };
+              if (get().pendingCardActions[cardId] === request)
+                set((s) => ({
+                  pendingCardActions: { ...s.pendingCardActions, [cardId]: carrying },
+                }));
+              request = carrying;
+            }
+            return sendPress(
+              () => window.infinitary.cards.noteDone(cardId, submission, words),
+              held && restoreHeld.bind(null, cardId, held),
+            );
+          },
         );
+        if (!left) return;
+        const pressed = await left.sending;
         if ("lost" in pressed) return;
         if (held) forgetMarked(cardId, []);
         if (answers.length > 0) set((s) => ({ replyDrafts: withoutKey(s.replyDrafts, cardId) }));
       } catch (caught) {
-        if (held) restoreHeld(cardId, held);
+        if (held && taken) restoreHeld(cardId, held);
         const message = caught instanceof Error ? caught.message : String(caught);
         set((s) => ({ cardActionErrors: { ...s.cardActionErrors, [cardId]: message } }));
       } finally {
@@ -1100,6 +1211,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         return;
       }
       noteCardPress([cardId]);
+      get().pressGoesNow(cardId);
       await leaveSaying(set, cardId, () => window.infinitary.cards.minimize(cardId, true));
     },
   };

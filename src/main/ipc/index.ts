@@ -17,6 +17,7 @@ import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
 import { CHOSEN_FILES_MAX } from "@shared/attachments";
 import { type CardFileSaved, taskFileKey } from "@shared/cardFiles";
+import { CHANGE_PRESSES } from "@shared/changePresses";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CORE_INVOKE_CHANNELS,
@@ -53,6 +54,7 @@ import {
   sendQuestionKey,
 } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
+import { leavingWindows } from "../leavingWindows";
 import type { WorkLocalYes } from "../localYesWork";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
 import { onPageLeft } from "../pageLeft";
@@ -67,7 +69,7 @@ import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import type { VoiceHelper } from "../voice/voiceHelper";
 import { controlWindow, windowState } from "../windowControls";
 import { setWindowSolid } from "../windowMaterial";
-import { pushWindows } from "../windows";
+import { pushWindows, startsOver } from "../windows";
 import { markDownload } from "./downloadMark";
 import { eventBatch } from "./eventBatch";
 import { pictureFile } from "./pictureSave";
@@ -187,9 +189,13 @@ export function registerIpc(options: IpcOptions): void {
   for (const channel of CORE_INVOKE_CHANNELS) {
     // What only this program asks of the first mate, such as a held link, never reaches the page.
     if (PROGRAM_ONLY_CHANNELS.has(channel)) continue;
-    forwardInvoke(channel, rendererSource, (name, args, sender) =>
-      shell.dispatch(name, args as unknown[], viewerOf(sender)),
-    );
+    forwardInvoke(channel, rendererSource, (name, args, sender) => {
+      // A page leaving for another first mate's sends what it held as it goes, which would now
+      // reach that one: refused here, the card stays open where it was pressed.
+      if (startsOver(sender) && name in CHANGE_PRESSES)
+        throw new Error("This window now shows another first mate");
+      return shell.dispatch(name, args as unknown[], viewerOf(sender));
+    });
   }
 
   handleInvoke("inf:local-yes:work-get", rendererSource, () => workLocalYes.get());
@@ -519,6 +525,12 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:window:fence", rendererSource, (event, token) => {
     announcements.flush();
     if (!event.sender.isDestroyed()) event.sender.send("inf:window:fence", { token });
+    return { ok: true as const };
+  });
+
+  // The window sent what it held as the app quits (../leavingWindows.ts).
+  handleInvoke("inf:window:left", rendererSource, (event) => {
+    leavingWindows.left(event.sender.id);
     return { ok: true as const };
   });
 
