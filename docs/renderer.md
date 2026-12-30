@@ -568,6 +568,7 @@ A row's press, Enter or Space opens it (`openListRow`); Esc, the switch's List s
 The return rule: an open entry stays open while it is on the stack, so arrivals, other cards leaving and replies move nothing; once it leaves, the list rests, lit where the stack view would show a card (`departureIndex`), unless a conversation tile opened it (`ConversationEntry.opened`), which brings the conversation back over the list as it stood when the tile was pressed (`listOpenAfter`, `reconcileStack`, `returnedConversation`); a held view put away (`closeHeld`) shows the list unless it returns to the card it came from or to the conversation.
 A lit row that leaves the resting list - through its quick action, `cards.minimize`, `cards.done` or another device - opens nothing: the list stays at rest, lit on the next row.
 With fewer than `LIST_LEAST` entries the list view shows the lone entry open, as the stack does, and the switch offers no List segment; it stays open when a second one arrives.
+Undo of a choice pressed in the list is the exception: the list comes back with that card's row lit, even when the choice had left a lone entry open.
 Esc on the resting list closes nothing, a lit held view included.
 The head's minus is a Tab stop before the listbox; the resting list's listbox is the window's card part (`data-window-region`), so F6 and the part commands still land on its lit row.
 Choosing Stack lets `listOpen` go and today's rules apply.

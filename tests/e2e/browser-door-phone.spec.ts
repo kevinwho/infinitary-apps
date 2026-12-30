@@ -110,7 +110,9 @@ test("a paired phone shows the iPhone app's screens, and a finger on a card's bo
     });
     await east.tap();
     await expect(shownCard(tab, SECOND)).toBeVisible();
-    await tab.locator("[data-phone-undo] [data-card-undo]").tap();
+    const undo = tab.locator("[data-phone-undo] [data-card-undo]");
+    await expect(undo).toBeVisible();
+    await undo.tap();
     await expect(shownCard(tab, FIRST)).toBeVisible();
     await expect(tab.locator("[data-phone-undo]")).toHaveCount(0);
     await east.tap();

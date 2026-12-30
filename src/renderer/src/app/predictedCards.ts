@@ -33,7 +33,7 @@ import {
   waitLeft,
 } from "./pressWait";
 import { linkNow, noteChange, sendWatched } from "./sentChanges";
-import { heldEntryId, listRests, reconcileStack, shownEntry, stackOf } from "./stack";
+import { heldEntryId, LIST_LEAST, listRests, reconcileStack, shownEntry, stackOf } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 import { typingInShownCard } from "./typingInCard";
 
@@ -455,12 +455,15 @@ export function predictionSlice(
   };
 
   const undoHeld = (hold: Held): void => {
+    // A list pressed down to its last card gave way to that card, open (`LIST_LEAST`).
+    const gaveWay = stackOf(get()).length < LIST_LEAST;
     advance({ kind: "released", id: hold.id, end: "undone" });
     hold.ended();
     const index = stackOf(get()).findIndex((entry) => entry.id === hold.card.id);
     // Put aside in another window meanwhile: it is back there, and Undo sends nothing.
     if (index < 0) return;
     if (get().view !== "home") set({ view: "home" });
+    if (hold.listed && gaveWay && stackOf(get()).length >= LIST_LEAST) set({ listOpen: false });
     if (hold.listed && listRests(get())) get().lightListRow(index);
     else get().focusCard(hold.card.id, pressesSoFar(), true);
   };

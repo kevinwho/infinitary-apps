@@ -3,7 +3,7 @@ import { endedCloseOf, endedCornerOf, endedLineOf } from "@shared/endedCard";
 import * as m from "@shared/i18n/messages.generated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UNDO_MS } from "./pressWait";
-import { stackOf } from "./stack";
+import { listRests, stackOf } from "./stack";
 import { useShellStore } from "./store";
 import { card, DECIDE, resetShell, settle, throughDoor, viewOfOlderHome } from "./storeTestKit";
 import { holdsUnsentWords } from "./unsentWords";
@@ -151,6 +151,25 @@ describe("a press that closes a card", () => {
     await pass(2 * UNDO_MS);
     expect(sent).toEqual([]);
   });
+
+  it.each([
+    { left: "two more", cards: ["first", "second", "third"] },
+    { left: "a single card, shown open", cards: ["first", "second"] },
+  ])(
+    "comes back as the lit row of the list it was pressed in, with $left left",
+    async ({ cards }) => {
+      home = home.filter((one) => cards.includes(one.id));
+      state().applyCards(home);
+      useShellStore.setState({ cardView: "list", listOpen: false });
+      void state().actOnCard("second", "go");
+      await settle();
+      expect(listRests(state())).toBe(cards.length > 2);
+      state().undoPress();
+      expect(listRests(state())).toBe(true);
+      expect(shownId()).toBe("second");
+      expect(sent).toEqual([]);
+    },
+  );
 
   it("stops its time while the pointer or the keyboard is on Undo", async () => {
     void state().actOnCard("first", "go");

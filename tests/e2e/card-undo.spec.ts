@@ -434,6 +434,7 @@ test("in a browser tab, a lost link brings the card back unsent, and closing the
     await test.step("the link goes while the choice waits: the card says so and nothing is sent later", async () => {
       await showCard(tab, HARBOUR.title);
       await press(tab, GO);
+      await expect(undo(tab)).toBeVisible();
       await undo(tab).hover();
       await dropDoorConnections(launched.app, port, tab);
       await expect(undo(tab)).toHaveCount(0);
