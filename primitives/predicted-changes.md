@@ -102,6 +102,7 @@ It ends one way, once:
 
 The press keeps the version of the card it was made on, and the first mate's computer checks it at the send as it does any press.
 The time stands still while the pointer or the keyboard is on Undo.
+The pointer counts once it moves there: Undo can come up right under the pointer that made the press, which holds nothing back.
 A reply on another card ends no wait.
 
 These go at once, after the press that waits, if any:

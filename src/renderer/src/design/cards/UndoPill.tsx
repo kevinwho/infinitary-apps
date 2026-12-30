@@ -24,7 +24,7 @@ export type UndoPillProps = {
   keys?: string | undefined;
   "aria-keyshortcuts"?: string | undefined;
   onPress: () => void;
-  /** The pointer or the keyboard came to the pill, or both left it. */
+  /** The pointer moved on the pill or the keyboard came to it, or both left it. */
   onRest: (on: boolean) => void;
 };
 
@@ -61,7 +61,6 @@ export function UndoPill({
     words,
     { keys },
     {
-      onPointerEnter: () => setPointer(true),
       onPointerLeave: () => setPointer(false),
       onFocus: () => setFocused(true),
       onBlur: () => setFocused(false),
@@ -81,6 +80,9 @@ export function UndoPill({
         {...label}
         type="button"
         data-card-undo=""
+        // Never `onPointerEnter`: the pill can come up under the pointer that made the press, and a
+        // hand left there would hold the choice back for good.
+        onPointerMove={() => setPointer(true)}
         aria-label={words}
         aria-keyshortcuts={shortcuts}
         onClick={onPress}

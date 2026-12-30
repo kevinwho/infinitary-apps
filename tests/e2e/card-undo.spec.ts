@@ -41,7 +41,7 @@ import {
   shownCard,
   shownEntry,
 } from "./stack";
-import { focusOn, pressWindowKey, runFromSearch, untilFocused } from "./windowKeys";
+import { focusOn, pressKey, pressWindowKey, runFromSearch, untilFocused } from "./windowKeys";
 
 /**
  * Undo for 4 seconds after a press on a card (outside issue #2904, "take
@@ -228,7 +228,12 @@ test("a choice waits 4 seconds with Undo in the count's place, and Undo brings i
       await undo(page).click();
       await expect(shownCard(page, NOTE)).toBeVisible();
       await expect(shownCard(page, HARBOUR.title)).toHaveCount(0);
-      await noteDone(page).click();
+    });
+
+    await test.step("Undo that comes up under a pointer left still does not hold the choice back", async () => {
+      // The pointer is where it pressed Undo, so the key's press brings Undo up right under it.
+      await pressKey(noteDone(page), "Enter");
+      await expect(page.locator("[data-card-undo]:hover")).toBeVisible();
       await expect.poll(() => Object.keys(recorded(userDataDir))).toContain("note");
     });
   } finally {

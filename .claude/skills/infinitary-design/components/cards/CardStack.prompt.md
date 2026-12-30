@@ -18,7 +18,7 @@ A replacement uses its final width immediately, with no width easing.
 
 After a press that closes a card, Undo stands in the pager's place for 4 seconds (`undo`, `UndoPill`), and alone there after the last card.
 It is a 28 px pill on `--bg-2` with a `--line-1` hairline: the undo icon, "Undo · Merge now" in `--text-s` with the pressed button's own words, and a 16 px ring in `--accent` that empties until the choice is sent.
-A long choice ends in an ellipsis at 320 px, and its label says it whole with ⌘Z. The pointer or the keyboard on it stops the ring and the time.
+A long choice ends in an ellipsis at 320 px, and its label says it whole with ⌘Z. The pointer moved onto it, or the keyboard on it, stops the ring and the time; coming up under a still pointer does not.
 The count and the arrows step out while it stands; their keys still page, and the view switch and the New badge keep their places.
 On a phone's screen it is 44 px high, says only "Undo" and stands in the row beside the message box.
 Under reduced motion the ring stands still.
