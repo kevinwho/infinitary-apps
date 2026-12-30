@@ -71,7 +71,7 @@ function park({ h, taskId }: Started, reason: string) {
   expect(
     h.supervisor.hostOps.moveToBacklog(
       taskId,
-      { actor: "firstmate", via: "update_task", decision: null },
+      { actor: "firstmate", via: "tool", decision: null },
       reason,
     ),
   ).toMatchObject({ ok: true });
