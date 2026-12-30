@@ -56,6 +56,7 @@ import { type BoundTool, bindTools, type CrewmateToolDelegate } from "../session
 import { approvalOwner, type MergeIssuer, mergeApprover } from "./mergeIssuerWords";
 import { crossingTold, type MovePath } from "./moveCrossing";
 import { type RestartStanding, restartStandingWords } from "./restartStanding";
+import { type RestartTold, restartToldWords } from "./restartTold";
 
 export { type CrewmateComputers, type CrewmateProcedureFacts, crewmateProcedureFor };
 
@@ -440,9 +441,12 @@ export function crewmateRestartText(input: {
   earlier?: string;
   /** The task's list and policies as the turn serving this is composed; none for a review. */
   now?: RestartStanding;
+  /** The goal now and what the task was told since its brief, read as the turn serving this is composed. */
+  told?: RestartTold;
 }): string {
   const { restart } = input;
   const standing = input.now ? restartStandingWords(input.now, input.brief) : "";
+  const told = input.told ? restartToldWords(input.told, input.brief, input.taskKey) : "";
   const kept =
     "A reopened conversation would have kept the old ones, so you continue in a new conversation on the current ones.";
   const why =
@@ -484,6 +488,7 @@ export function crewmateRestartText(input: {
             : `Your task's brief, as you first received it:\n\n${input.brief}`,
         ]
       : []),
+    ...(told ? [told] : []),
     ...(standing ? [standing] : []),
     "The message that brought you back follows.",
   ].join("\n\n");

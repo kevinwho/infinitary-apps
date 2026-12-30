@@ -1674,6 +1674,7 @@ so approving a plan whose Build button also carries a yes closes the plan as bef
 Every later crewmate turn reads one list headed Already allowed (`alreadyAllowedWords`): the standing override, then each recorded yes, oldest first.
 The brief carries it when the work starts.
 A conversation that replaces the task's earlier one, whatever replaced it (a move to another model or computer, a renewal, one that could not be reopened, a context limit, a refusal or crash restart, or a repair), reads on its first turn, after the brief as its first turn served it, the list and the task's policies as they stand when that turn is composed, with one sentence saying they replace any list or policies in that brief (`restartStanding.ts`, outside request #1523).
+Before that list it reads what it was told since the brief ("What a new conversation is told again", below).
 When nothing stands now but that brief carried a list, it reads that nothing is recorded as already allowed, so a yes taken back is never served again from the old brief.
 A review's restart adds nothing, since its current assignment carries the builder's list.
 A fold the host heard serves the current list after its fold line, since the summary can drop the list or keep one since changed; the line that a fold only may have happened serves none.
@@ -1703,6 +1704,21 @@ Where the captain's words cover a part, the first mate records them on it as its
 For its override, a part cites the captain's words on a card of a task it is part of, or that task's standing override (`standing`), as well as its own (`citedCaptainWords` with `partOf`).
 A click on that task's merge stays a merge click, which the override refuses, and closing a part as done reads only its own words.
 The answer to a withdrawal names the open parts that carry an override of their own, for the first mate to take back where the captain's words reach them.
+
+### What a new conversation is told again
+
+A hold on publishing given after the work began has to reach the conversation an update opens (outside request #3666), so the first turn of a conversation that replaces the task's earlier one also carries, between the brief and the Already allowed list (`restartTold.ts`):
+
+- the goal and constraints as they stand, which replace the brief's where the two differ;
+- everything the captain and the first mate told the task, from the Crewmate tab, a card or a steer, oldest first, with who said it and when;
+- the reason of each move to the backlog, a stop the crew declared included, and what each start out of it rested on.
+
+It is read from the task's timeline as the turn is composed and never saved, as the list is.
+A message still waiting on the lane is left out, since it arrives on its own; the app's own notices are left out too.
+A review's restart carries no goal and no handoff, since its current assignment holds them.
+Up to 40,000 characters are served whole (`TOLD_WHOLE_MAX`), the captain's words before the first mate's and the newest first; an entry past that is cut to its opening and says so, with where to read it whole, and none is left out.
+The crewmate judges which words still hold; the app reads none of them and holds no push on them.
+A fold does not serve these words again: its line sends the crewmate to its record.
 
 ## Numbers (phase 4)
 

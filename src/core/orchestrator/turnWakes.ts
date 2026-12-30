@@ -15,6 +15,7 @@ import type { InterruptedRun } from "./firstmateInterrupt";
 import { type LostQuestion, lostQuestionsText } from "./lostQuestions";
 import { keptReportWords, sameAccountWords, serverReasonWords } from "./outageWakes";
 import type { RestartStanding } from "./restartStanding";
+import type { RestartTold } from "./restartTold";
 import type { GuidanceUnfit, KindWords, TypedWake, WakeTask } from "./wakes";
 
 export type TurnFacts =
@@ -229,6 +230,8 @@ export type TurnFacts =
        * composed (`CrewSessions.withStandingNow`); never queued or saved.
        */
       now?: RestartStanding;
+      /** The goal now and what the task was told since its brief, read and kept as `now` is. */
+      told?: RestartTold;
     };
 
 /**
@@ -458,6 +461,7 @@ export const TURN_WORDS: KindWords<TurnFacts> = {
       ...(facts.reviewRest ? { reviewRest: true as const } : {}),
       ...(facts.earlier ? { earlier: facts.earlier } : {}),
       ...(facts.now ? { now: facts.now } : {}),
+      ...(facts.told ? { told: facts.told } : {}),
     }),
   "turn-resumed": (facts) =>
     facts.stopped === "time-limit"
