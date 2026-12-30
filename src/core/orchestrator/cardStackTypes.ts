@@ -76,6 +76,8 @@ export type CardServiceHost = {
   sendOnlyRound?(card: Card): string | null | undefined;
   /** The action ID for the exception the card offers now, absent when its checks cannot be passed. */
   mergeAnyway?(card: Card): string | undefined;
+  /** The action ID for merging without the approval the project asks for, absent when the click needs none. */
+  mergeWithoutApproval?(card: Card): string | undefined;
   /** Why a merge card no longer shows its task's current change (INF-4031, `CardActions.mergeBehind`). */
   mergeBehind?(card: Card): MergeBehind | null | undefined;
   /**

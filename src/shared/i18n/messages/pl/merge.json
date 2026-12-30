@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "Wyślij do recenzji",
   "mergeButtonSkippingRules": "Scal z pominięciem reguł",
   "mergeButtonWhenChecksPass": "Scal, gdy kontrole będą zaliczone",
+  "mergeButtonWithoutApproval": "Scal bez zatwierdzenia",
   "mergeContinues": "Po tym scaleniu zadanie trwa dalej.",
   "mergeDirectionAsk": "Twoja wytyczna {id} zostawia decyzję o tym scaleniu tobie.",
   "mergeDirectionAtVersion": "Wersja {head}: {answer}",

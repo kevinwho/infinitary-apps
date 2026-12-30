@@ -9,7 +9,7 @@ import { notSignedInText } from "@shared/forges";
 import { acceptedValidation } from "@shared/liveValidation";
 import { MERGE_REVIEW_CAP, type MergeReview, type PullAuthor } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
-import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
+import { deliveryForRecord, opensPullRequest, type RepoView, reviewGateOn } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
 import {
   branchWorkGoesInto,
@@ -41,6 +41,7 @@ import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
 import { carriedReview, type LineageFacts, type LineageQuestion } from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
+import { projectReviewed } from "./pullReviews";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import type { TheirStories } from "./theirStory";
 import type { TypedWake } from "./wakes";
@@ -547,6 +548,32 @@ export class ChangeContext {
       throw new ForgeError("unsupported", "this host has no pull requests to read");
     }
     return forge.pull(prNumber);
+  }
+
+  /**
+   * Pull request `prNumber` of the task's own project as its merge and its
+   * card read it. The crew's review draft, while the project's merges need a
+   * review, is read with its approvals, and its review fact then waits for
+   * one whatever the host requires (`projectReviewed`). Every reader that
+   * keeps the review or decides a merge reads it here, so none sees the
+   * host's looser answer.
+   */
+  async readPull(taskId: string, forge: Forge, prNumber: number): Promise<ForgePull> {
+    if (!forge.pull) return this.pullOf(forge, prNumber);
+    if (!this.needsProjectReview(taskId, prNumber)) return forge.pull(prNumber);
+    return projectReviewed(await forge.pull(prNumber, { approvals: true }));
+  }
+
+  private needsProjectReview(taskId: string, prNumber: number): boolean {
+    const record = this.options.tasks.get(taskId);
+    const target = record?.delivery?.checkTarget;
+    // Another project's pull request may carry the same number.
+    if (target?.number === prNumber && target.repoId && target.repoId !== record?.repoId)
+      return false;
+    return (
+      record?.delivery?.reviewDraft?.number === prNumber &&
+      reviewGateOn(record.repoId ? this.options.repos.get(record.repoId) : undefined)
+    );
   }
 
   /** A placed task's branch, brought here before this Mac's git reads it. */

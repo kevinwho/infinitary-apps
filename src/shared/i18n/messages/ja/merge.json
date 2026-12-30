@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "レビューに送る",
   "mergeButtonSkippingRules": "ルールをスキップしてマージ",
   "mergeButtonWhenChecksPass": "チェックに合格したらマージ",
+  "mergeButtonWithoutApproval": "承認なしでマージ",
   "mergeContinues": "このマージの後もタスクは続きます。",
   "mergeDirectionAsk": "指示 {id} により、このマージはあなたが判断します。",
   "mergeDirectionAtVersion": "バージョン {head}：{answer}",

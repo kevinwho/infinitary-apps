@@ -279,6 +279,7 @@ Was fehlschlägt oder dich braucht, kommt weiterhin als Karte, ebenso ein Hinwei
 
 **Zusammenführen braucht ein Review** schaltet sich von selbst ein, wenn die Regeln des Projekts oder sein erster Pull Request zeigen, dass ein Zusammenführen auf das Review einer Person wartet, und du kannst es auch selbst ein- oder ausschalten.
 Solange es an ist, öffnet sich jeder Pull Request als Entwurf, und **Zum Review senden** auf seiner Karte markiert ihn als bereit zum Review.
+Das Zusammenführen wartet dann, bis Infinitary eine Genehmigung liest, auch wenn der Host des Projekts keine verlangt, außer du klickst auf **Ohne Genehmigung zusammenführen**.
 Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, wenn du dies ausschaltest.
 
 Auch bei ausgeschalteter Einstellung kannst du einen bestehenden Entwurf der Aufgabe zum Review senden, ohne das Zusammenführen zu genehmigen.

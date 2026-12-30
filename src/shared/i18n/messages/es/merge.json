@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "Enviar a revisión",
   "mergeButtonSkippingRules": "Fusionar omitiendo las reglas",
   "mergeButtonWhenChecksPass": "Fusionar cuando se superen las comprobaciones",
+  "mergeButtonWithoutApproval": "Fusionar sin aprobación",
   "mergeContinues": "La tarea continúa después de esta fusión.",
   "mergeDirectionAsk": "Tu directriz {id} te reserva esta fusión.",
   "mergeDirectionAtVersion": "Versión {head}: {answer}",

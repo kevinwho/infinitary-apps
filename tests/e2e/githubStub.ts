@@ -14,6 +14,7 @@ import { appLimits } from "./githubStubLimits";
 import { runningRuns } from "./githubStubRuns";
 import {
   type GitHubStub,
+  newestReviewsOf,
   STUB_REVIEW_REFUSAL,
   type StubAccount,
   type StubAsyncMerge,
@@ -487,6 +488,7 @@ export async function startGitHubStub(
           // GitHub's review state of one pull request, which its REST reading does not carry.
           if (asked.query?.includes("reviewDecision")) {
             const review = reviewsHeld.get(asked.variables?.number ?? -1);
+            const newestReviews = newestReviewsOf(review);
             send(200, {
               data: {
                 repository: {
@@ -501,12 +503,8 @@ export async function startGitHubStub(
                           : { __typename: "User", login: who.login },
                       })),
                     },
-                    latestOpinionatedReviews: {
-                      nodes: (review?.changesBy ?? []).map((login) => ({
-                        state: "CHANGES_REQUESTED",
-                        author: { login },
-                      })),
-                    },
+                    latestOpinionatedReviews: newestReviews,
+                    counted: newestReviews,
                   },
                 },
               },

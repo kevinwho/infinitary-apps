@@ -74,6 +74,8 @@ export type StubReview = {
   decision: "REVIEW_REQUIRED" | "CHANGES_REQUESTED" | "APPROVED" | null;
   /** Who was asked and has not answered: a person's login or a team's slug. */
   requested?: { login?: string; team?: string; codeOwner?: boolean }[];
+  /** Whose newest review approves it. */
+  approvedBy?: string[];
   /** Whose newest review asks for changes. */
   changesBy?: string[];
   /** The signed-in account may merge past the rules, as an administrator. */
@@ -379,3 +381,15 @@ export type GitHubStub = {
   conflicts: (conflicted: (head: string) => boolean) => void;
   close: () => Promise<void>;
 };
+
+/** Each person's newest review, as GitHub's GraphQL lists them. */
+export function newestReviewsOf(review: StubReview | undefined) {
+  const from = (state: string, logins: string[] = []) =>
+    logins.map((login) => ({ state, author: { login } }));
+  return {
+    nodes: [
+      ...from("APPROVED", review?.approvedBy),
+      ...from("CHANGES_REQUESTED", review?.changesBy),
+    ],
+  };
+}

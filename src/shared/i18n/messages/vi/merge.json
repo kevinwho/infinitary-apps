@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "Gửi đi rà soát",
   "mergeButtonSkippingRules": "Gộp, bỏ qua quy tắc",
   "mergeButtonWhenChecksPass": "Gộp khi các kiểm tra đạt",
+  "mergeButtonWithoutApproval": "Gộp mà không cần phê duyệt",
   "mergeContinues": "Tác vụ sẽ tiếp tục sau lần gộp này.",
   "mergeDirectionAsk": "Theo chỉ dẫn {id}, bạn quyết định lần hợp nhất này.",
   "mergeDirectionAtVersion": "Phiên bản {head}: {answer}",

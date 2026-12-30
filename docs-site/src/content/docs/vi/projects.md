@@ -279,6 +279,7 @@ Việc bị lỗi hoặc cần đến bạn vẫn đến dưới dạng thẻ, v
 
 **Gộp cần được rà soát** tự bật khi các quy tắc của dự án, hoặc pull request đầu tiên của dự án, cho thấy việc gộp phải chờ một người rà soát, và bạn có thể tự bật hoặc tắt nó.
 Khi tùy chọn này bật, mỗi pull request được mở dưới dạng bản nháp, và **Gửi đi rà soát** trên thẻ gộp của nó đánh dấu pull request là sẵn sàng để rà soát.
+Sau đó việc gộp chờ đến khi Infinitary đọc được một phê duyệt, ngay cả khi máy chủ của dự án không bắt buộc, trừ khi bạn nhấp **Gộp mà không cần phê duyệt**.
 Nơi máy chủ dự án từ chối bản nháp, pull request sẽ không mở cho đến khi bạn tắt tùy chọn này.
 
 Khi tắt tùy chọn này, bạn vẫn có thể gửi bản nháp hiện có của tác vụ để rà soát mà không phê duyệt việc gộp.

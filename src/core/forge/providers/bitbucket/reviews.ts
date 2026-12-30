@@ -1,4 +1,4 @@
-import type { PullReview, PullReviewer } from "@shared/pullReview";
+import type { PullApprovals, PullReview, PullReviewer } from "@shared/pullReview";
 import { isSignInForgeFailure } from "../../forge";
 
 /** One person on a Bitbucket Cloud pull request, as its own reading lists them. */
@@ -45,6 +45,23 @@ export function cloudReview(
   return { state: "required", ...(waitsOn.length ? { waitsOn } : {}) };
 }
 
+/** Who approved a Cloud pull request and who asked for changes, whatever its merge checks require. */
+export function cloudApprovals(
+  participants: readonly CloudParticipantJson[] | undefined,
+): PullApprovals | undefined {
+  return (
+    participants && {
+      by: participants.flatMap((person) => (person.approved === true ? cloudName(person) : [])),
+      changesBy: participants.flatMap((person) =>
+        person.state === "changes_requested" ? cloudName(person) : [],
+      ),
+      asked: participants.flatMap((person) =>
+        person.role === "REVIEWER" && person.approved !== true ? cloudName(person) : [],
+      ),
+    }
+  );
+}
+
 /** One reviewer on a Bitbucket Data Center pull request. */
 export type DataCenterReviewerJson = {
   user?: { name?: unknown; slug?: unknown } | null;
@@ -77,6 +94,25 @@ export function dataCenterReview(
     person.status !== "APPROVED" && person.approved !== true ? dataCenterName(person) : [],
   );
   return waitsOn.length ? { state: "required", waitsOn } : { state: "unknown" };
+}
+
+/** Who approved a Data Center pull request and who marked it needs work. */
+export function dataCenterApprovals(
+  reviewers: readonly DataCenterReviewerJson[] | undefined,
+): PullApprovals | undefined {
+  return (
+    reviewers && {
+      by: reviewers.flatMap((person) =>
+        person.status === "APPROVED" || person.approved === true ? dataCenterName(person) : [],
+      ),
+      changesBy: reviewers.flatMap((person) =>
+        person.status === "NEEDS_WORK" ? dataCenterName(person) : [],
+      ),
+      asked: reviewers.flatMap((person) =>
+        person.status !== "APPROVED" && person.approved !== true ? dataCenterName(person) : [],
+      ),
+    }
+  );
 }
 
 /**

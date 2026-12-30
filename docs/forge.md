@@ -2122,7 +2122,24 @@ Where the host requests no one on ready and the names are only who its rules let
 | GitLab | who may approve: the eligible approvers of the merge request's approval rules that require an approval (`.../approval_rules`), a `code_owner` rule's marked as code owners, leaving out the author; GitLab requests none of them |
 | Bitbucket | the reviewers the draft lists, whom marking it ready notifies; with none listed, who may approve: the repository's default reviewers (Cloud's `effective-default-reviewers`, Data Center's default reviewers for the pull request's source and target), leaving out the author; a lookup that fails is unknown |
 
-While the offered change is that draft, the merge card's button reads "Send for review", the fact strip's pull request reads "draft · your click marks it ready", and its Approval state says what the click does: "your click asks @alice and @acme/web-owners (code owners), then merges once they approve", for eligible names, "your click sends it for review; its rules let @alice and @bob approve, then it merges once approved", that no one would be asked automatically and the captain may name a reviewer in a reply, or, when the host could not say, that the click sends it for review.
+While the offered change is that draft,
+the merge card's button reads "Send for review",
+the fact strip's pull request reads "draft · your click marks it ready",
+and its Approval state says what the click does:
+"your click asks @alice and @acme/web-owners (code owners),
+then merges once they approve",
+for eligible names,
+"your click sends it for review;
+its rules let @alice and @bob approve,
+then it merges once approved",
+that the click asks no one and it merges once someone approves,
+so the captain may name a reviewer in a reply,
+or,
+when the host could not say,
+that the click sends it for review.
+A draft someone already approved says so and keeps "Merge the pull request";
+one opened before the switch was turned off keeps those words too,
+and says the click marks it ready and merges it unless its host still requires an approval.
 A sign-in the host lets merge without the review keeps "Merge the pull request", and its click marks the draft ready and merges at once (the captain's answer to INF-8780).
 Checks that skip drafts leave the reading empty, so the card goes up then too (`pendingCiGate`), and the merge waits for them once the click made the draft ready.
 
@@ -2130,10 +2147,57 @@ The click marks the draft ready through the host's ready step (`Forge.markReady`
 The captain's approval, its newer words and the approved version are read once more in the host's last step before the request goes out, and a change there sends nothing.
 The send is kept from that moment, unanswered until its answer is read: a send whose answer never came is never sent again under the same approval, even after a restart; once the host reads the pull request ready, it counts as sent, and while it still reads a draft, the merge stops on `draft` until a new click.
 Activity names only the reviewers the host reads as asked once it is ready: "Sent #42 for review; GitHub asked @alice and @acme/web-owners.", or "Sent #42 for review on GitLab." when it names none, never who the draft said it would reach.
-The merge then goes on as for any pull request: it waits on `checks`, then on `review`, and merges the approved version once the host reads it clean.
+The merge then waits on `checks`, then on `review`, and merges the approved version once the host reads it clean and the app has read an approval on it.
+
+**The approval is read, whatever the host requires.**
+A host with no rule of its own reads the pull request clean the moment it is ready,
+so a clean reading alone never merges the crew's review draft while the switch is on (`readinessStop`,
+the `project-review` hold in [delivery rigor](delivery-rigor.md)).
+Every merge of it, the captain's click and the app's own, reads who approved it (`ChangeContext.readPull`, `ForgePull.approvals`):
+
+| Host | Where the approvals come from |
+| --- | --- |
+| GitHub | each person's latest approval or changes request, from people who can write to the repository (`latestOpinionatedReviews` with `writersOnly`) |
+| GitLab | the merge request's `approved_by`, and its reviewers whose state is `requested_changes` |
+| Bitbucket | the participants of the pull request who approved it or asked for changes (Cloud), or its reviewers and participants (Data Center) |
+
+One approval with no changes request standing clears it; a changes request holds it whoever else approved, and an answer the host did not give holds it too, never read as an approval.
+`projectReviewed` keeps the answer as the pull request's review fact marked `projectRule`,
+so the card,
+the kept merge's wait,
+its note and Activity read one fact,
+and a review the host itself holds stays the host's.
+A project whose switch is off, and a pull request the crew did not open as its review draft, merge as before.
+
+**Merge without an approval** stands beside the merge while only the project's rule holds it (`MergeCardActions.mergeWithoutApproval`),
+for someone working alone;
+its click keeps `withoutApproval` on the approval,
+and the merge still waits for the checks.
+It is not offered where the host itself requires the approval, since the host would refuse it, or where an administrator's sign-in already keeps the plain merge words.
+Only the captain's click on it passes the rule: autonomy, a direction and words never do.
 A person who returns it to a draft is respected: the same approval stops on `draft` and never marks it ready again; a new click does.
 When the captain names a reviewer in a reply, the crew requests that person's review on the pull request.
-Evidence: `codeOwners.test.ts` holds the matching rules; each forge test maps a draft's answers and the rules' reading; `repoRegistry.test.ts` holds the record and the person's switch; `changePublication.test.ts` holds the draft opening, and checks every loss of the first story write (none, the opening's answer, the read-back after it) for the crew's draft and a person's: the crew's keeps its record and one click marks it ready and merges, a person's keeps Send for review only; `settleCardFacts.test.ts` holds the strip; `changeMerge.test.ts` holds the click's one ready step and the draft a person returned to, and `changeMerge.reviewDraft.test.ts` checks the ready step's rule over every order of up to three events and replays the orders a spec check of the design found (an approval ending at the send, a lost answer, a restart); `tests/e2e/review-draft.spec.ts` carries a crewmate's change on GitHub and GitLab from its publication as a draft through the click's one ready step, a reviewer the captain names in a reply, and the reviewer's approval to one merge of the approved version; `tests/e2e/request-merge.spec.ts` learns the record from the first pull request held for a review and merges an administrator's draft at once.
+Evidence:
+`codeOwners.test.ts` holds the matching rules;
+each forge test maps a draft's answers and the rules' reading;
+`repoRegistry.test.ts` holds the record and the person's switch;
+`changePublication.test.ts` holds the draft opening,
+and checks every loss of the first story write (none,
+the opening's answer,
+the read-back after it) for the crew's draft and a person's:
+the crew's keeps its record and one click marks it ready and merges,
+a person's keeps Send for review only;
+`settleCardFacts.test.ts` holds the strip;
+`changeMerge.test.ts` holds the click's one ready step and the draft a person returned to,
+and `changeMerge.reviewDraft.test.ts` checks the ready step's rule over every order of up to three events and replays the orders a spec check of the design found (an approval ending at the send,
+a lost answer,
+a restart);
+`projectReview.hosts.test.ts` runs the real merge card over each host's real provider,
+with every reading of who approved and every way a merge is asked for;
+`tests/e2e/review-draft.spec.ts` carries a crewmate's change on GitHub and GitLab from its publication as a draft through the click's one ready step,
+a reviewer the captain names in a reply,
+and the reviewer's approval to one merge of the approved version;
+`tests/e2e/request-merge.spec.ts` learns the record from the first pull request held for a review and merges an administrator's draft at once.
 
 ### Sending an existing draft without approving its merge
 

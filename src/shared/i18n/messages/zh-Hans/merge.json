@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "送去审查",
   "mergeButtonSkippingRules": "跳过规则合并",
   "mergeButtonWhenChecksPass": "检查通过后合并",
+  "mergeButtonWithoutApproval": "不经批准直接合并",
   "mergeContinues": "这次合并之后，任务还会继续。",
   "mergeDirectionAsk": "根据你的指示 {id}，此次合并由你决定。",
   "mergeDirectionAtVersion": "版本 {head}：{answer}",

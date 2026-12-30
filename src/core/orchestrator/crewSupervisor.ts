@@ -454,6 +454,7 @@ export class CrewSupervisor {
       mergeLabel: (card) => this.cardActions.merges.mergeLabel(card),
       sendOnlyRound: (card) => this.cardActions.merges.sendOnlyRound(card),
       mergeAnyway: (card) => this.cardActions.merges.mergeAnyway(card),
+      mergeWithoutApproval: (card) => this.cardActions.merges.mergeWithoutApproval(card),
       mergeBehind: (card) => this.cardActions.merges.mergeBehind(card),
       mergeFellBehind: (cardId, behind) => this.cardActions.merges.mergeFellBehind(cardId, behind),
       holdsUntilMerge: (card) => this.storyNotes.holdsUntilMerge(card),

@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "Zum Review senden",
   "mergeButtonSkippingRules": "Zusammenführen, Regeln überspringen",
   "mergeButtonWhenChecksPass": "Zusammenführen, sobald die Überprüfungen erfolgreich sind",
+  "mergeButtonWithoutApproval": "Ohne Genehmigung zusammenführen",
   "mergeContinues": "Die Aufgabe geht nach diesem Zusammenführen weiter.",
   "mergeDirectionAsk": "Deine Anweisung {id} überlässt dir diese Zusammenführung.",
   "mergeDirectionAtVersion": "Version {head}: {answer}",

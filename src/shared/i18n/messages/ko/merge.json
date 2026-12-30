@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "검토 요청 보내기",
   "mergeButtonSkippingRules": "규칙을 건너뛰고 병합",
   "mergeButtonWhenChecksPass": "검사를 통과하면 병합",
+  "mergeButtonWithoutApproval": "승인 없이 병합",
   "mergeContinues": "이 병합 뒤에도 작업은 계속돼요.",
   "mergeDirectionAsk": "지침 {id}에 따라 이번 병합은 직접 결정합니다.",
   "mergeDirectionAtVersion": "버전 {head}: {answer}",

@@ -1,7 +1,7 @@
 import type { AfterMergeShown } from "@shared/afterMerge";
 import { mergeEffectOf } from "@shared/cardActionEffects";
 import type { CardPlace } from "@shared/cardPlace";
-import type { Card, CardThread } from "@shared/cards";
+import { type Card, type CardThread, passesHold } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import type { FolderNoticed, FolderRefreshRefusal } from "@shared/folderRefresh";
 import { mergeActionsOf } from "@shared/mergeHeld";
@@ -132,7 +132,7 @@ export function openMergeActionIn(
     if (card.taskId !== taskId || card.author !== "crewmate") continue;
     // A held Merge still names the open merge card (INF-4031, `mergeActionsOf`).
     for (const action of mergeActionsOf(card)) {
-      const effect = action.passes ? undefined : mergeEffectOf(action);
+      const effect = passesHold(action) ? undefined : mergeEffectOf(action);
       if (!effect || (scope && effect.review !== scope.review)) continue;
       return {
         cardId: card.id,

@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "Envoyer en revue",
   "mergeButtonSkippingRules": "Fusionner en ignorant les règles",
   "mergeButtonWhenChecksPass": "Fusionner une fois les vérifications réussies",
+  "mergeButtonWithoutApproval": "Fusionner sans approbation",
   "mergeContinues": "La tâche se poursuit après cette fusion.",
   "mergeDirectionAsk": "Votre directive {id} vous réserve cette fusion.",
   "mergeDirectionAtVersion": "Version {head} : {answer}",

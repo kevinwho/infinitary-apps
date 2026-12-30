@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "Enviar para revisão",
   "mergeButtonSkippingRules": "Mesclar ignorando as regras",
   "mergeButtonWhenChecksPass": "Mesclar quando as verificações passarem",
+  "mergeButtonWithoutApproval": "Mesclar sem aprovação",
   "mergeContinues": "A tarefa continua depois desta mesclagem.",
   "mergeDirectionAsk": "Sua diretriz {id} deixa esta mesclagem a seu critério.",
   "mergeDirectionAtVersion": "Versão {head}: {answer}",

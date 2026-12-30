@@ -279,6 +279,7 @@ Ce qui échoue ou a besoin de vous arrive toujours en carte, tout comme une note
 
 **Les fusions demandent une revue** s’active d’elle-même quand les règles du projet, ou sa première demande de tirage, montrent qu’une fusion attend la revue d’une personne, et vous pouvez aussi l’activer ou la désactiver vous-même.
 Tant qu’elle est activée, chaque demande de tirage s’ouvre en brouillon, et **Envoyer en revue** sur sa carte la marque comme prête pour la revue.
+La fusion attend ensuite qu’Infinitary lise une approbation, même si l’hébergeur du projet n’en exige aucune, sauf si vous cliquez sur **Fusionner sans approbation**.
 Si l’hébergeur du projet refuse les brouillons, la demande de tirage ne s’ouvre pas tant que vous ne désactivez pas cette option.
 
 Même si ce réglage est désactivé, vous pouvez envoyer un brouillon existant de la tâche en revue sans approuver sa fusion.

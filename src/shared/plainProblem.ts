@@ -378,6 +378,7 @@ const MERGE_HOLD_RULES: readonly FixedRule[] = [
   { test: namesHold("waits", "parts"), line: saidPart("keptOpenWorkUnnamed") },
   { test: namesHold("checks"), line: saidPart("settleHoldChecksUnfinished") },
   { test: namesHold("draft-review-only"), line: saidPart("draftOnlyMergeHold") },
+  { test: namesHold("project-review"), line: saidPart("settleHoldProjectReview") },
   { test: namesHold("nothing-to-merge"), line: saidPart("settleHoldNothingToMerge") },
 ];
 

@@ -279,6 +279,7 @@ O que falha ou precisa de você continua chegando como cartão, assim como uma n
 
 **Mesclagens precisam de revisão** liga sozinho quando as regras do projeto, ou a primeira solicitação de pull dele, mostram que uma mesclagem espera a revisão de uma pessoa, e você também pode ligar ou desligar.
 Enquanto está ligado, cada solicitação de pull abre como rascunho, e **Enviar para revisão** no cartão dela a marca como pronta para revisão.
+A mesclagem então espera até o Infinitary ler uma aprovação, mesmo quando o host do projeto não exige nenhuma, a menos que você clique em **Mesclar sem aprovação**.
 Se o serviço do projeto recusa rascunhos, a solicitação de pull não abre até você desligar esta opção.
 
 Mesmo com esta opção desativada, você pode enviar um rascunho existente da tarefa para revisão sem aprovar a mesclagem.

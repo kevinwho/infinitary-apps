@@ -234,7 +234,12 @@ export type ForgePullComment = import("@shared/pullComments").PullCommentFact & 
 /** One of the app's own comments on a pull request, with its words: an id to rewrite or delete it by. */
 export type ForgeComment = { id: number; body: string };
 
-export type ForgePullOptions = { description?: true; recipients?: true };
+export type ForgePullOptions = {
+  description?: true;
+  recipients?: true;
+  /** Read who approved an open pull request (`ForgePull.approvals`), even one its host reads clean. */
+  approvals?: true;
+};
 
 /** One pull request (a merge request on GitLab) read by its number, whatever its state (FI3-304). */
 export type ForgePull = {
@@ -280,6 +285,13 @@ export type ForgePull = {
    * failed read is `unknown`, never `none`.
    */
   review?: import("@shared/pullReview").PullReview;
+  /**
+   * The approvals and changes requests given on it, read from the host's own
+   * lists whatever its rules require, never from a merge status that reads
+   * approved when no approval is asked for. Only when asked for
+   * (`ForgePullOptions.approvals`); absent then means the host did not say.
+   */
+  approvals?: import("@shared/pullReview").PullApprovals;
   /** Reviewers actually listed on readback, not the people eligible under branch rules. */
   requestedReviewers?: import("@shared/pullReview").PullReviewer[];
   mergeable?: boolean | null;

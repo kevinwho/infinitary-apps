@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "Send for review",
   "mergeButtonSkippingRules": "Merge, skipping the rules",
   "mergeButtonWhenChecksPass": "Merge when checks pass",
+  "mergeButtonWithoutApproval": "Merge without an approval",
   "mergeContinues": "The task continues after this merge.",
   "mergeDirectionAsk": "Your direction {id} leaves this merge to you.",
   "mergeDirectionAtVersion": "Version {head}: {answer}",

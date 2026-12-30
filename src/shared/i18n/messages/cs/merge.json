@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "Odeslat k posouzení",
   "mergeButtonSkippingRules": "Sloučit s obejitím pravidel",
   "mergeButtonWhenChecksPass": "Sloučit, až kontroly projdou",
+  "mergeButtonWithoutApproval": "Sloučit bez schválení",
   "mergeContinues": "Úkol po tomto sloučení pokračuje.",
   "mergeDirectionAsk": "Vaše zásada {id} nechává toto sloučení na vás.",
   "mergeDirectionAtVersion": "Verze {head}: {answer}",

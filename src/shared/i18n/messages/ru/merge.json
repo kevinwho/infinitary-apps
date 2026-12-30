@@ -12,6 +12,7 @@
   "mergeButtonSendForReview": "Отправить на ревью",
   "mergeButtonSkippingRules": "Слить в обход правил",
   "mergeButtonWhenChecksPass": "Слить, когда проверки пройдут",
+  "mergeButtonWithoutApproval": "Слить без одобрения",
   "mergeContinues": "После этого слияния задача продолжится.",
   "mergeDirectionAsk": "Согласно вашему указанию {id}, решение об этом слиянии принимаете вы.",
   "mergeDirectionAtVersion": "Версия {head}: {answer}",

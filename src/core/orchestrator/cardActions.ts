@@ -10,6 +10,7 @@ import {
   type CardThread,
   cardAnswerer,
   onStage,
+  passesHold,
   type ShellEffect,
   scriptChooser,
 } from "@shared/cards";
@@ -520,7 +521,7 @@ export class CardActions {
         !captains ||
         chosen.effect ||
         chosen.care ||
-        chosen.passes ||
+        passesHold(chosen) ||
         !card.taskId ||
         !card.offerId ||
         chosen.sendDraft !== this.merges.sendOnlyRound(card) ||
@@ -561,7 +562,11 @@ export class CardActions {
       chosen.passes === "checks" && captains
         ? this.merges.exceptionFromClick(card, actionId)
         : undefined;
-    if (chosen.passes === "checks" && captains && !exception)
+    if (
+      captains &&
+      ((chosen.passes === "checks" && !exception) ||
+        (chosen.withoutApproval && this.merges.mergeWithoutApproval(card) !== actionId))
+    )
       throw new CardChoiceUnavailableError("action-changed");
     // The captain's merge click mints his approval of the offer he was
     // reading, in the resolution's own transaction (FI3-304). A frame or
@@ -587,7 +592,12 @@ export class CardActions {
                 },
                 merge.proceedWithOpen ?? false,
                 merge.review,
-                { after: merge.after },
+                {
+                  after: merge.after,
+                  ...(this.merges.clickNeedsNoApproval(card, chosen)
+                    ? { withoutApproval: true }
+                    : {}),
+                },
               ) === "queued";
           }
         : undefined;

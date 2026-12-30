@@ -1400,7 +1400,18 @@ A failed batch still needs a repair.
   The task rests under Waiting on others, its word naming the reviewers, and Activity says the merge waits for their review ([the forge seam](forge.md), "A review the host requires").
   The first mate hears of the wait once per version: when the captain's sign-in may skip the rules that hold it, the note steers the crewmate to its skip merge card, as the branch-rules wait does; otherwise nothing is needed from the crew, and the crewmate pushes nothing just to bring the branch up to date unless the host reads it behind.
 - **A project whose merges need a review (INF-8759 piece 2).**
-  The crew's pull request opens as a draft, and the captain's click is the first moment it goes for review: the click marks it ready, once under that approval, then waits on `checks` and `review` as above ([the forge seam](forge.md), "A project whose merges need a review").
+  The crew's pull request opens as a draft,
+  and the captain's click is the first moment it goes for review:
+  the click marks it ready,
+  once under that approval,
+  then waits on `checks` and `review` ([the forge seam](forge.md),
+  "A project whose merges need a review").
+  It waits on `review` until the app reads an approval on that pull request,
+  whatever the host requires,
+  for the click and for the app's own merges (the `project-review` hold);
+  the card's separate **Merge without an approval**,
+  or an administrator's plain merge words,
+  keeps `withoutApproval` on the approval and passes it.
   A draft a person returns to after the click holds the approval on `draft`; only a new click marks it ready again.
 - **No card after the click (INF-2913).**
   A captain's merge click on any project, on any merge card, takes the card away and the host puts up no card of its own while the merge waits, goes through or stops; the captain's words: "only show a card if the merge went wrong and needs the user's decision".
@@ -1532,6 +1543,7 @@ The last column names exceptions, not the normal owner.
 | `model-levels` | soft | record | start, move | captain | a task's next conversation while the model it routed to left every level and no model where it runs can take it (docs/routing.md, "A model that left every level") | the captain places a model that can take it on a level, names one for the task, or adds a sign-in that serves one where it runs |
 | `kept-write` | soft | consent | write | captain | a write where a project lives that a task keeps for the captain's click: an answer or side-effect task's write on its own project, or any write through the github.com sign-in (docs/forge.md, "A write that asks") | the captain's click on its card, or a yes that still stands named as `github_write`'s allowance |
 | `draft-review-only` | soft | consent | merge | captain | a merge of the task’s review-only draft, before it is sent and afterward, including after a push | the captain chooses Send for review only if it is still a draft, then clicks Merge on the current version’s merge card; neither words nor an override pass it |
+| `project-review` | soft | consent | merge | outside, captain | a merge of the crew's review draft in a project whose merges need a review, until the app reads an approval on it | someone approves the pull request where the project lives, or the captain clicks Merge without an approval or turns off the project's Merges need a review; neither words nor an override pass it |
 | `host-rules` | fixed | outside fact | merge | outside | a merge the rules or readiness where the project lives hold | no one |
 | `nothing-to-merge` | fixed | physical limit | merge | nobody | a merge or merge policy for work that has no merge | no one |
 | `sign-in` | fixed | outside fact | run | captain | work where the app is not signed in | no one |
@@ -1541,7 +1553,7 @@ The last column names exceptions, not the normal owner.
 The list leaves out what is no hold of the app's on work: an unsafe data reader's fence ("An unsafe data reader" in `docs/agents-reach.md`), which keeps its writes for the captain's click whatever yes they name, a feedback report, which only the captain's click or their spoken yes on a call publishes, and the limits ledger, which counts limits and holds nothing.
 Every refusal ends with its hold's sentence.
 `softHoldWords(kind, audience)` names the override: to the first mate as the way the captain declares it, and to a crewmate as words only the captain gives, through the first mate.
-A soft hold with its own way (`escalation`, `program-bound`, `start-waits`, `card-question`, `model-levels`, `kept-write`, `draft-review-only`) names that way instead.
+A soft hold with its own way (`escalation`, `program-bound`, `start-waits`, `card-question`, `model-levels`, `kept-write`, `draft-review-only`, `project-review`) names that way instead.
 `fixedHoldWords(kind)` says no one's word passes it.
 
 **The override.**

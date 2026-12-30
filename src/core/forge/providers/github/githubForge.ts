@@ -58,7 +58,7 @@ import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
 import { readProjectAccess } from "./projectAccess";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
-import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
+import { REVIEW_QUERY, type ReviewReading, readReview } from "./reviews";
 import { GitHubRunCalls } from "./runCalls";
 import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
@@ -1029,28 +1029,13 @@ export class GitHubForge implements Forge {
     return queued;
   }
 
-  /**
-   * The pull request's review fact (`./reviews.ts`); a read that fails, but
-   * for a refused sign-in, is unknown, never none.
-   */
-  private async review(number: number): Promise<NonNullable<ForgePull["review"]>> {
-    try {
-      const answer = await this.request(
-        "POST",
-        "",
-        {
-          query: REVIEW_QUERY,
-          variables: { owner: this.owner(), name: this.location.name as string, number },
-        },
-        API_VERSION,
-        undefined,
-        githubGraphqlUrl(this.base),
-      );
-      return reviewOfAnswer(answer, this.place, number);
-    } catch (caught) {
-      if (isSignInForgeFailure(caught)) throw caught;
-      return { state: "unknown" };
-    }
+  /** The pull request's review fact and who approved it (`./reviews.ts`). */
+  private review(number: number): Promise<ReviewReading> {
+    const variables = { owner: this.owner(), name: this.location.name as string, number };
+    const url = githubGraphqlUrl(this.base);
+    const body = { query: REVIEW_QUERY, variables };
+    const ask = () => this.request("POST", "", body, API_VERSION, undefined, url);
+    return readReview(ask, this.place, number);
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
@@ -1128,14 +1113,16 @@ export class GitHubForge implements Forge {
     // (clean, a conflict, a draft, still computing) cost no second read.
     // A draft's review is read too, with who marking it ready would ask
     // (docs/forge.md, "A project whose merges need a review").
-    const read =
+    const answered =
       open &&
       (options?.recipients ||
+        options?.approvals ||
         readiness === "blocked" ||
         readiness === "behind" ||
         readiness === "draft")
         ? await this.review(number)
         : undefined;
+    const read = answered?.review;
     const asks =
       read && readiness === "draft"
         ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
@@ -1159,6 +1146,7 @@ export class GitHubForge implements Forge {
       ...withAuthor(pullAuthor(pull.user?.id, pull.user?.login)),
       readiness,
       ...(review ? { review } : {}),
+      ...(options?.approvals && answered?.approvals ? { approvals: answered.approvals } : {}),
       mergeable: pull.mergeable ?? null,
       ...(pull.mergeable_state ? { mergeableState: pull.mergeable_state } : {}),
       ...(pull.maintainer_can_modify === true ? { maintainerCanModify: true } : {}),

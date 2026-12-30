@@ -279,6 +279,7 @@ Anything that fails or needs you still comes as a card, and so does a note the c
 
 **Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
 While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
+The merge then waits until Infinitary reads an approval, even where the project's host requires none, unless you click **Merge without an approval**.
 Where the project's host refuses drafts, the pull request does not open until you turn this off.
 
 With this setting off, a task can still send its existing draft for review without approving a merge.
