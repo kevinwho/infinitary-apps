@@ -199,7 +199,11 @@ These keys are not commands and keep their own owners:
   which the window and each page take before any other owner (`docs/private-details.md`,
   "Showing a detail" and "Hidden secrets");
 - Enter, which `enterAction` decides and which has no setting (`docs/composer.md`);
-- ⌘Z and ⇧⌘Z in a message field, which `historyKey` reads and the field answers from its own undo history, with no setting (`docs/composer.md`, "Undo"), except while a choice on a card waits ("The undo key");
+- ⌘Z and ⇧⌘Z in a message field,
+  which `historyKey` reads and the field answers from its own undo history,
+  with no setting (`docs/composer.md`,
+  "Undo"),
+  except while a choice on a card waits ("The undo key");
 - Tab and Shift+Tab, which move focus the platform's way;
 - the Mac's own editing keys (Cmd+C, Option+Delete, Ctrl+A, ...);
 - the dictation key, a lone right-hand modifier with its own tap-or-hold rules, which leave a shortcut held with right ⌘ or right ⌃ to that shortcut (`dictationKey.ts`; `docs/composer.md`, "Voice"; Settings → General → Dictation);
@@ -540,7 +544,10 @@ The main process's own commands, the size keys, are never refused by the page.
 
 ### The undo key
 
-⌘Z (Ctrl+Z elsewhere) takes back a choice that waits to be sent, wherever focus is (`followWaitingPress` in `src/renderer/src/app/waitingPress.ts`; `primitives/predicted-changes.md`, "The wait before a send").
+⌘Z (Ctrl+Z elsewhere) takes back a choice that waits to be sent,
+wherever focus is (`followWaitingPress` in `src/renderer/src/app/waitingPress.ts`;
+`primitives/predicted-changes.md`,
+"The wait before a send").
 The page hears it first, in the capture phase, so a field's own history does not step back as well.
 A field typed in since the choice keeps the key for its own undo, and so does a field inside a card's or a panel's own page.
 With no choice waiting it is the field's, as always, so it is no command's key and Settings → Keyboard does not list it.
