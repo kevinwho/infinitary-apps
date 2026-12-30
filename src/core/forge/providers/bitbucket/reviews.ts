@@ -34,7 +34,7 @@ export function cloudReview(
 ): PullReview {
   const people = participants ?? [];
   const changesBy = people.flatMap((person) =>
-    person.state === "changes_requested" ? cloudName(person) : [],
+    person.state === "changes_requested" ? orFormer(cloudName(person)) : [],
   );
   if (changesBy.length || blockingKinds.includes("no_changes_requested"))
     return { state: "changes-requested", ...(changesBy.length ? { changesBy } : {}) };
@@ -45,15 +45,21 @@ export function cloudReview(
   return { state: "required", ...(waitsOn.length ? { waitsOn } : {}) };
 }
 
+/** The reviewer a review counts for: Bitbucket keeps one whose account is gone, and names no handle. */
+const orFormer = (named: PullReviewer[]): PullReviewer[] =>
+  named.length ? named : [{ name: "former-user" }];
+
 /** Who approved a Cloud pull request and who asked for changes, whatever its merge checks require. */
 export function cloudApprovals(
   participants: readonly CloudParticipantJson[] | undefined,
 ): PullApprovals | undefined {
   return (
     participants && {
-      by: participants.flatMap((person) => (person.approved === true ? cloudName(person) : [])),
+      by: participants.flatMap((person) =>
+        person.approved === true ? orFormer(cloudName(person)) : [],
+      ),
       changesBy: participants.flatMap((person) =>
-        person.state === "changes_requested" ? cloudName(person) : [],
+        person.state === "changes_requested" ? orFormer(cloudName(person)) : [],
       ),
       asked: participants.flatMap((person) =>
         person.role === "REVIEWER" && person.approved !== true ? cloudName(person) : [],
@@ -87,7 +93,7 @@ export function dataCenterReview(
 ): PullReview {
   const people = reviewers ?? [];
   const changesBy = people.flatMap((person) =>
-    person.status === "NEEDS_WORK" ? dataCenterName(person) : [],
+    person.status === "NEEDS_WORK" ? orFormer(dataCenterName(person)) : [],
   );
   if (changesBy.length) return { state: "changes-requested", changesBy };
   const waitsOn = people.flatMap((person) =>
@@ -103,10 +109,12 @@ export function dataCenterApprovals(
   return (
     reviewers && {
       by: reviewers.flatMap((person) =>
-        person.status === "APPROVED" || person.approved === true ? dataCenterName(person) : [],
+        person.status === "APPROVED" || person.approved === true
+          ? orFormer(dataCenterName(person))
+          : [],
       ),
       changesBy: reviewers.flatMap((person) =>
-        person.status === "NEEDS_WORK" ? dataCenterName(person) : [],
+        person.status === "NEEDS_WORK" ? orFormer(dataCenterName(person)) : [],
       ),
       asked: reviewers.flatMap((person) =>
         person.status !== "APPROVED" && person.approved !== true ? dataCenterName(person) : [],

@@ -161,6 +161,10 @@ async function offered(world: World) {
       if (!offer) throw new Error(`no second card: ${JSON.stringify(said)}`);
       await settle(5);
     },
+    async readAgain() {
+      await service().checks.readForOffer(taskId);
+      await settle(5);
+    },
     /** What the app changed on the host since the last look. */
     changed() {
       const since = host.writes.slice(seen);
@@ -303,6 +307,28 @@ it("a merge that waits for an approval can still go without one", async () => {
   expect(change.buttons()).toEqual(expect.arrayContaining(["Merge once approved", WITHOUT]));
   await change.press(WITHOUT);
   expect(change.changed()).toEqual(["MERGED"]);
+});
+
+it("a draft someone already approved offers the plain merge, and its click merges", async () => {
+  const change = await offered({ make: github({ required: 0 }), gate: "person" });
+  change.host.approvedBy = ["alice"];
+  await change.readAgain();
+  expect(change.approvalLine()).toContain(m.settleApprovalDraftApproved());
+  expect(change.buttons()).toContain(MERGE);
+  expect(change.buttons()).not.toContain(WITHOUT);
+  change.changed();
+  await change.press(MERGE);
+  expect(change.changed()).toEqual(["marked ready", "MERGED"]);
+});
+
+it("turning Merges need a review off lets a merge that waits for an approval go", async () => {
+  const change = await offered({ make: gitlab(FREE_PLAN), gate: "person" });
+  await change.press(SEND);
+  await change.later();
+  expect(change.host.merged).toBe(false);
+  change.repos.configure(change.repoId, { reviewGate: false } as never);
+  await change.later();
+  expect(change.host.merged).toBe(true);
 });
 
 describe("what stays as it was", () => {

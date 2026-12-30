@@ -2159,7 +2159,7 @@ Every merge of it, the captain's click and the app's own, reads who approved it 
 | --- | --- |
 | GitHub | each person's latest approval or changes request, from people who can write to the repository (`latestOpinionatedReviews` with `writersOnly`) |
 | GitLab | the merge request's `approved_by`, and its reviewers whose state is `requested_changes` |
-| Bitbucket | the participants of the pull request who approved it or asked for changes (Cloud), or its reviewers and participants (Data Center) |
+| Bitbucket | the participants of the pull request who approved it or asked for changes (Cloud), or its reviewers' statuses (Data Center, which makes anyone who approves a reviewer) |
 
 One approval with no changes request standing clears it; a changes request holds it whoever else approved, and an answer the host did not give holds it too, never read as an approval.
 `projectReviewed` keeps the answer as the pull request's review fact marked `projectRule`,
