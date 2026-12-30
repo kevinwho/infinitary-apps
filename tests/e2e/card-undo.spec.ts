@@ -224,7 +224,7 @@ test("a choice waits 4 seconds with Undo in the count's place, and Undo brings i
         .poll(() => recorded(userDataDir), { timeout: 3_000 })
         .toEqual({ [CREW.id]: "go", [HARBOUR.id]: "go" });
       await expect(undo(page)).toHaveAccessibleName(undoes(m.cardGotIt()));
-      await expect(page.locator("[data-card-undo-alone]")).toBeVisible();
+      await expect(page.locator("[data-card-undo-alone] [data-card-undo]")).toBeVisible();
       await undo(page).click();
       await expect(shownCard(page, NOTE)).toBeVisible();
       await expect(shownCard(page, HARBOUR.title)).toHaveCount(0);
