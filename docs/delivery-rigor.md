@@ -1716,7 +1716,7 @@ between the brief and the Already allowed list (`restartTold.ts`):
 - the reason of each move to the backlog, a stop the crew declared included, and what each start out of it rested on.
 
 It is read from the task's timeline as the turn is composed and never saved, as the list is.
-A message still waiting on the lane is left out, since it arrives on its own; the app's own notices are left out too.
+A message still waiting on the lane is left out, since it arrives on its own, and so is one set aside unread, which the first mate is woken to send again; the app's own notices are left out too.
 A review's restart carries no goal and no handoff, since its current assignment holds them.
 Up to 40,000 characters are served whole (`TOLD_WHOLE_MAX`),
 the captain's words before the first mate's and the newest first;

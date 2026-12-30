@@ -91,21 +91,21 @@ function currentGoal(record: TaskRecord): string | undefined {
 
 /**
  * Every word the captain or the first mate gave the task, in the order it was
- * said, with the goal and constraints now. `waiting` holds the lane rows still
- * to reach the crewmate, whose messages it reads on their own. A review's
+ * said, with the goal and constraints now. `unread` holds the lane rows no
+ * conversation has read, waiting or set aside, which are not told here. A review's
  * goal and handoffs are left out: its current assignment carries them.
  */
 export function restartTold(
   tasks: ToldTasks,
   record: TaskRecord | undefined,
-  waiting: ReadonlySet<number>,
+  unread: ReadonlySet<number>,
 ): RestartTold | undefined {
   if (!record) return undefined;
   const review = record.shape?.kind === "review";
   const entries = tasks
     .eventsOfKinds(record.id, ["steered", "note"])
     .flatMap((event): ToldEntry[] => {
-      const entry = event.kind === "steered" ? steerEntry(event, review, waiting) : move(event);
+      const entry = event.kind === "steered" ? steerEntry(event, review, unread) : move(event);
       return entry ? [entry] : [];
     });
   const goal = review ? undefined : currentGoal(record);
@@ -123,12 +123,12 @@ export function restartTold(
 function steerEntry(
   event: TaskEvent,
   review: boolean,
-  waiting: ReadonlySet<number>,
+  unread: ReadonlySet<number>,
 ): ToldEntry | undefined {
   if (event.actor !== "captain" && event.actor !== "firstmate") return undefined;
   if (review && event.data?.handoff) return undefined;
   const { inboxId, via, cardId } = event.data ?? {};
-  if (typeof inboxId === "number" && waiting.has(inboxId)) return undefined;
+  if (typeof inboxId === "number" && unread.has(inboxId)) return undefined;
   // The lead before the captain's words tells how to answer them, which the
   // earlier conversation did; their picks and notes come after the words.
   const span = event.data?.words as { from: number } | undefined;

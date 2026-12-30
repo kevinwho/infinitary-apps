@@ -428,6 +428,7 @@ describe("reopening after a work computer restarts, when the task's model left e
 
     const [saved] = restart();
     if (!saved) throw new Error("The restart is not on the lane.");
+    const unread = new Set(home.inbox.allFor(taskId).map((row) => row.id));
     const claimed: number[] = [];
     const handled: number[] = [];
     const markDelivered = home.inbox.markDelivered.bind(home.inbox);
@@ -456,7 +457,7 @@ describe("reopening after a work computer restarts, when the task's model left e
     const [served] = rowsWithStanding(
       [saved],
       restartStanding(home.tasks, record),
-      restartTold(home.tasks, record, new Set()),
+      restartTold(home.tasks, record, unread),
     );
     if (!served) throw new Error("The restart has no served form.");
     const guidance = JSON.stringify(renderWake(served)).slice(1, -1);

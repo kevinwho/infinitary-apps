@@ -738,14 +738,13 @@ export class CrewSessions {
     if (!rows.some((row) => row.facts?.kind === "conversation-restart")) return [...rows];
     const { tasks, inbox } = this.core.options;
     const record = tasks.get(taskId);
-    // A message set aside unread reaches no turn by itself, so it is told here.
-    const waiting = [...inbox.allFor(taskId), ...inbox.inFlight(taskId)].filter(
-      (row) => row.escalatedAt === null,
-    );
+    // No conversation has read these: a waiting one arrives by itself, and the
+    // first mate was woken to send one set aside again.
+    const unread = [...inbox.allFor(taskId), ...inbox.inFlight(taskId)];
     return rowsWithStanding(
       rows,
       restartStanding(tasks, record),
-      restartTold(tasks, record, new Set(waiting.map((row) => row.id))),
+      restartTold(tasks, record, new Set(unread.map((row) => row.id))),
     );
   }
 
