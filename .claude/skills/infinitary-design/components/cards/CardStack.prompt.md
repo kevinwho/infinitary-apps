@@ -14,6 +14,19 @@ Its optional `envelopeHeight` supplies that stage-only envelope.
 In the card overlay (`docs/card-overlay.md`) the pager instead hangs 10px under the card and moves with it, on the overlay's pill surface (`--bg-1`, `--line-1`, `--radius-pill`, `--shadow-2`) with its dots ringed in `--bg-1` and the badge on an opaque ground beside it; the envelope stays, as the card's cap.
 A replacement uses its final width immediately, with no width easing.
 
+## Undo
+
+After a press that closes a card, Undo stands in the pager's place for 4 seconds (`undo`, `UndoPill`), and alone there after the last card.
+It is a 28 px pill on `--bg-2` with a `--line-1` hairline: the undo icon, "Undo · Merge now" in `--text-s` with the pressed button's own words, and a 16 px ring in `--accent` that empties until the choice is sent.
+A long choice ends in an ellipsis at 320 px, and its label says it whole with ⌘Z.
+The pointer or the keyboard on it stops the ring and the time.
+The count and the arrows step out while it stands; their keys still page, and the view switch and the New badge keep their places.
+On a phone's screen it is 44 px high, says only "Undo" and stands in the row beside the message box.
+Under reduced motion the ring stands still.
+Nothing else announces the wait: no toast, no dimmed card and no sound, and nothing moves before the press.
+
+## New cards
+
 A new card never steals the shown one - it lands on the stack unseen, and the pager says so: an `--accent` dot (6px, `--radius-pill`, ringed in `--bg-0`) on the arrow that leads to it, and one accent mono Badge "1 new" beside the pager, positioned outside the centred arrow group so the arrows never move under the pointer.
 While a new card other than the shown one is on the pager, the badge is a button (`onNew`, `newKeys`: `⌥⇧⌘]`): a press shows the first of them in the pager's order, most important first, and each later press the next, passing over the cards earlier presses left or showed, whether or not those sightings came back, and never going round to them again; once it has shown each, it comes back once to a card it passed before that card's body drew, and then the badge goes away (`newLeft` false), leaving the arrows' dots; it is a jump, one crossfade, and the page number changes at once.
 A card the window reported seen reads as read at once, before the owner's mark comes back (the intent table's `seen`, `src/shared/intents.ts`), so quick presses walk on rather than back to a card already shown; a sighting the owner refuses makes the card new again.

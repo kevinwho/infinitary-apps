@@ -237,6 +237,7 @@ and a refused card behind another keeps it until it is shown.
 Any other destination mounts afresh.
 Paging and replacements retain the leaving drawing while the selected card gets ready, with a shield taking clicks meant for the held drawing.
 The pager updates its position at the press and dims that numeral to 40% opacity while it holds the previous drawing, restoring it to full opacity at reveal.
+While a choice waits for Undo, the pill stands in the pager's place (`UndoPress` in `src/renderer/src/app/stage/UndoPress.tsx`), and alone there after the last card.
 The unread dots, New badge and New jump use the held entry’s position until reveal; repeated New jumps keep their one-pass order and undrawn return.
 Arrows still step from the latest selection and the total updates immediately.
 A card that leaves the stack starts its drop immediately, independently of the next body’s readiness; choices, confirmed closes and withdrawals share this path.

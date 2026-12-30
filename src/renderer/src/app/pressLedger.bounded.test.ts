@@ -119,7 +119,7 @@ type Pressed = {
   made?: true;
   /** How its wait for Undo ended, by the step that ended it. */
   wait?: "going" | "let go" | "undone" | "changed" | "link lost";
-  /** Refused before a later press on its place, or a reply on its card, which takes its words down. */
+  /** Refused or dropped before a later press on its place, or a reply on its card, which takes its words down. */
   past?: true;
 };
 
@@ -190,7 +190,7 @@ class Home {
     const pressed: Pressed = { move, sent: 0, ...(WAITS.includes(move) ? { wait: "going" } : {}) };
     this.endWait("let go");
     for (const one of this.pressed)
-      if (one.heard === "refused" && PLACE[one.move] === PLACE[move]) one.past = true;
+      if ((one.heard === "refused" || tookBack(one)) && PLACE[one.move] === PLACE[move]) one.past = true;
       // A reply takes down what its card says, never the line above the message box.
       else if (
         move === "reply on a" &&
@@ -498,7 +498,7 @@ async function run(script: readonly Move[], path: readonly Step[], reached: Reac
       const beside = home.pressed.filter((other) => PLACE[other.move] === PLACE[one.move]);
       if (one !== beside.at(-1)) continue;
       const words = wordsAt(one.move);
-      if (one.wait === "changed" || one.wait === "link lost") {
+      if ((one.wait === "changed" || one.wait === "link lost") && !one.past) {
         if (words !== NOT_SENT[one.wait]) wrong(`${one.move} says ${words}, ${one.wait}`);
       } else if (!beside.some((other) => failed(other) && !other.past)) {
         if (words !== undefined) wrong(`${one.move} was made, and says ${words}`);
