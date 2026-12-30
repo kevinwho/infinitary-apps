@@ -1622,6 +1622,11 @@ export type ActionActor =
       heard?: KnowledgeDirectionHeard;
       /** When the captain gave those words, where the record says. */
       heardAt?: number;
+      /**
+       * Aborted once the call that asked is given up: a change still waiting
+       * its turn is then never run (`core/dispatcher/changeLines.ts`).
+       */
+      signal?: AbortSignal;
     };
 /** Settings and Firstmate share this project-change path. */
 export function isProjectChange(action: ActionName): boolean {

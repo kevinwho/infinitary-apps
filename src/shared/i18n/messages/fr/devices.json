@@ -390,6 +390,12 @@
   "devicesNearbyPortPlaceholder": "Port 22",
   "devicesNearbyRemoteLoginOn": "La Session à distance doit y être activée.",
   "devicesNearbySshOn": "Son serveur SSH, ou la Session à distance sur un Mac, doit être activé.",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "one": "{computer} n’a pas répondu en {count} minute. La demande peut encore aboutir : vérifiez là-bas avant de réessayer.",
+    "many": "{computer} n’a pas répondu en {count} minutes. La demande peut encore aboutir : vérifiez là-bas avant de réessayer.",
+    "other": "{computer} n’a pas répondu en {count} minutes. La demande peut encore aboutir : vérifiez là-bas avant de réessayer."
+  },
   "devicesPackageAdminLine": "Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels d’exécuter cette ligne : {line}",
   "devicesPackageAdminUpdate": "Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels de mettre à jour Infinitary.",
   "devicesPackageByAddress": "Sous Ubuntu, l’installation de son paquet peut demander le mot de passe de son compte là-bas.",

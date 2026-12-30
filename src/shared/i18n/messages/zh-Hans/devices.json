@@ -374,6 +374,10 @@
   "devicesNearbyPortPlaceholder": "端口 22",
   "devicesNearbyRemoteLoginOn": "那台电脑必须打开“远程登录”。",
   "devicesNearbySshOn": "它的 SSH 服务器（在 Mac 上为“远程登录”）必须打开。",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "other": "{computer} 在 {count} 分钟内没有回应。它仍可能完成所要求的操作，重试前请先在那里检查。"
+  },
   "devicesPackageAdminLine": "那边没有任何变化。请能在那边安装软件的人运行这一行： {line}",
   "devicesPackageAdminUpdate": "那边没有任何变化。请能在那边安装软件的人更新 Infinitary。",
   "devicesPackageByAddress": "在 Ubuntu 上，安装它的软件包时可能会要求输入它那边账户的密码。",

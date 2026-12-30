@@ -1762,6 +1762,7 @@
   "settingsLanguageDescriptionView": "Les mots affichés par Infinitary dans cette fenêtre.",
   "settingsLanguageFollow": "Comme cet ordinateur ({language})",
   "settingsLanguagePartial": "Certaines parties d’Infinitary sont encore en anglais.",
+  "settingsLateChangeRefused": "Ce changement n’a pas reçu de réponse à temps, et le réglage a de nouveau été modifié depuis. Le choix le plus récent a été gardé.",
   "settingsLevelTasks": "tâches {levels}",
   "settingsLevelsAddModel": "Ajouter un modèle",
   "settingsLevelsAllPlaced": "Chaque modèle est dans un niveau.",
@@ -2940,6 +2941,7 @@
     "other": "{count} réponses n’avaient pas de prix"
   },
   "settingsSpendNothing": "Rien d’enregistré ce mois-ci",
+  "settingsStartAtLoginUnanswered": "La fenêtre d’Infinitary sur cet ordinateur n’a pas répondu au sujet de l’ouverture à la connexion. Vérifiez l’interrupteur, puis réessayez.",
   "settingsSteppedDownKept": "Cet ordinateur a mis de côté sa propre fiche de cette période, et rien ne la rouvre.",
   "settingsSteppedDownLabel": "Relayé",
   "settingsSteppedDownNothing": "Rien : {name} avait tout ce que cet ordinateur a enregistré.",

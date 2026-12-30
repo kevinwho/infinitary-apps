@@ -31,7 +31,7 @@ type AccountHandlers = {
  * work it is for (`computer-account-settings`), by its request's index:
  * the dispatcher reads that computer's own accounts or sign-ins for its trail.
  */
-export const CHANGES_THERE: Partial<Record<string, number>> = {
+const CHANGES_THERE: Partial<Record<string, number>> = {
   "inf:accounts:keep-going": 2,
   "inf:accounts:allowance-reader": 2,
   "inf:accounts:use-on": 2,
@@ -44,6 +44,14 @@ export const CHANGES_THERE: Partial<Record<string, number>> = {
   "inf:forges:commit-identity": 3,
   "inf:forges:sign-out": 1,
 };
+
+/** The computer such a change is for, by id or as its options' `deviceId`. */
+export function changeThere(channel: string, args: readonly unknown[]): string | undefined {
+  const index = CHANGES_THERE[channel];
+  const at = index === undefined ? undefined : args[index];
+  const named = typeof at === "string" ? at : (at as { deviceId?: unknown } | null)?.deviceId;
+  return typeof named === "string" ? named : undefined;
+}
 
 /**
  * An account's own settings and its disconnect, on the computer that holds

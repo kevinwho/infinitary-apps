@@ -1686,6 +1686,7 @@
   "settingsLanguageDescriptionView": "Ngôn ngữ Infinitary hiển thị trong cửa sổ này.",
   "settingsLanguageFollow": "Theo máy tính này ({language})",
   "settingsLanguagePartial": "Một số phần của Infinitary vẫn hiển thị bằng tiếng Anh.",
+  "settingsLateChangeRefused": "Thay đổi đó không nhận được phản hồi kịp thời, và cài đặt đã được đổi lại kể từ đó. Lựa chọn mới hơn được giữ lại.",
   "settingsLevelTasks": "Tác vụ {levels}",
   "settingsLevelsAddModel": "Thêm mô hình",
   "settingsLevelsAllPlaced": "Mọi mô hình đều đã nằm trong một mức.",
@@ -2816,6 +2817,7 @@
     "other": "{count} câu trả lời không có giá"
   },
   "settingsSpendNothing": "Tháng này chưa ghi nhận gì",
+  "settingsStartAtLoginUnanswered": "Cửa sổ Infinitary trên máy tính này không phản hồi về việc Khởi chạy khi đăng nhập. Hãy kiểm tra công tắc rồi thử lại.",
   "settingsSteppedDownKept": "Máy tính này đã để riêng hồ sơ của khoảng thời gian đó, và không có gì mở lại nữa.",
   "settingsSteppedDownLabel": "Đã nhường quyền",
   "settingsSteppedDownNothing": "Không có gì: {name} đã có mọi thứ máy tính này lưu.",

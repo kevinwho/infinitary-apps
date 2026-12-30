@@ -374,6 +374,10 @@
   "devicesNearbyPortPlaceholder": "ポート 22",
   "devicesNearbyRemoteLoginOn": "そのコンピューターで「リモートログイン」をオンにする必要があります。",
   "devicesNearbySshOn": "SSH サーバー（Mac では「リモートログイン」）がオンになっている必要があります。",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "other": "{computer} から {count} 分以内に応答がありませんでした。依頼した内容がこれから実行される可能性もあるため、もう一度試す前にそちらで確認してください。"
+  },
   "devicesPackageAdminLine": "そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、次の行を実行してもらってください: {line}",
   "devicesPackageAdminUpdate": "そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、Infinitary をアップデートしてもらってください。",
   "devicesPackageByAddress": "Ubuntu では、パッケージのインストール時にそのコンピューターのアカウントのパスワードを求められることがあります。",

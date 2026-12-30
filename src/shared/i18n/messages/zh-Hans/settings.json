@@ -1686,6 +1686,7 @@
   "settingsLanguageDescriptionView": "Infinitary 在这个窗口中显示的文字。",
   "settingsLanguageFollow": "跟随这台电脑（{language}）",
   "settingsLanguagePartial": "Infinitary 的部分地方仍显示英文。",
+  "settingsLateChangeRefused": "该更改未及时得到回应，而此设置之后又被更改过。已保留较新的选择。",
   "settingsLevelTasks": "{levels}任务",
   "settingsLevelsAddModel": "添加模型",
   "settingsLevelsAllPlaced": "每个模型都已在某个级别中。",
@@ -2816,6 +2817,7 @@
     "other": "{count} 次回复没有价格"
   },
   "settingsSpendNothing": "本月暂无记录",
+  "settingsStartAtLoginUnanswered": "这台电脑上的 Infinitary 窗口没有回应“登录时启动”的请求。请检查开关，然后重试。",
   "settingsSteppedDownKept": "这台电脑已把那段时间自己的记录移到一旁，不会再打开。",
   "settingsSteppedDownLabel": "已交接",
   "settingsSteppedDownNothing": "没有：{name} 拥有这台电脑保存的全部内容。",

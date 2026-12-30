@@ -1876,6 +1876,7 @@
   "settingsLanguageDescriptionView": "الكلمات التي يعرضها Infinitary في هذه النافذة.",
   "settingsLanguageFollow": "اتباع لغة هذا الحاسوب ({language})",
   "settingsLanguagePartial": "لا تزال بعض أجزاء Infinitary تُعرض بالإنجليزية.",
+  "settingsLateChangeRefused": "لم يحصل ذلك التغيير على ردّ في الوقت المناسب، وقد تغيّر الإعداد مرة أخرى منذ ذلك الحين. تم الإبقاء على الاختيار الأحدث.",
   "settingsLevelTasks": "المهام {levels}",
   "settingsLevelsAddModel": "إضافة نموذج",
   "settingsLevelsAllPlaced": "كل نموذج موجود في مستوى.",
@@ -3126,6 +3127,7 @@
     "other": "{count} رد بلا سعر"
   },
   "settingsSpendNothing": "لم يُسجَّل شيء هذا الشهر",
+  "settingsStartAtLoginUnanswered": "لم تُجب نافذة Infinitary على هذا الحاسوب بشأن البدء عند تسجيل الدخول. تحقق من المفتاح، ثم حاول مرة أخرى.",
   "settingsSteppedDownKept": "وضع هذا الحاسوب سجله الخاص بتلك الفترة جانبًا، ولا شيء يفتحه مرة أخرى.",
   "settingsSteppedDownLabel": "تخلّى عن الدور",
   "settingsSteppedDownNothing": "لا شيء: كان لدى {name} كل ما حفظه هذا الحاسوب.",

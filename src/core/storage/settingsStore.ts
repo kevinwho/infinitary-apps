@@ -117,6 +117,7 @@ import { runbookStateSchema } from "../../shared/runbooks";
 import { type LeftCommand, leftCommandSchema } from "../orchestrator/commandWakes";
 import { type InterruptedRun, interruptedRunSchema } from "../orchestrator/firstmateInterrupt";
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
+import { noteSave } from "./changeTurns";
 import { ComputerDictation } from "./computerDictation";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
@@ -383,6 +384,7 @@ export class SettingsStore {
   }
 
   private set(key: string, value: unknown): void {
+    noteSave(this.db, key);
     this.projection?.delete(key);
     this.db
       .prepare(
@@ -392,6 +394,7 @@ export class SettingsStore {
   }
 
   private remove(key: string): void {
+    noteSave(this.db, key);
     this.projection?.delete(key);
     this.db.prepare("DELETE FROM settings WHERE key = ?").run(key);
   }

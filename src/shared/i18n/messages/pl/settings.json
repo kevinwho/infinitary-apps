@@ -1800,6 +1800,7 @@
   "settingsLanguageDescriptionView": "Słowa, które Infinitary pokazuje w tym oknie.",
   "settingsLanguageFollow": "Jak na tym komputerze ({language})",
   "settingsLanguagePartial": "Niektóre części Infinitary są nadal po angielsku.",
+  "settingsLateChangeRefused": "Ta zmiana nie dostała odpowiedzi na czas, a ustawienie od tego czasu znów się zmieniło. Pozostał nowszy wybór.",
   "settingsLevelTasks": "Zadania: {levels}",
   "settingsLevelsAddModel": "Dodaj model",
   "settingsLevelsAllPlaced": "Każdy model ma swój poziom.",
@@ -3002,6 +3003,7 @@
     "other": "{count} odpowiedzi nie miało ceny"
   },
   "settingsSpendNothing": "Nic nie zapisano w tym miesiącu",
+  "settingsStartAtLoginUnanswered": "Okno Infinitary na tym komputerze nie odpowiedziało w sprawie uruchamiania przy logowaniu. Sprawdź przełącznik i spróbuj ponownie.",
   "settingsSteppedDownKept": "Ten komputer odłożył na bok własny zapis z tamtego czasu i nic go już nie otworzy.",
   "settingsSteppedDownLabel": "Rola oddana",
   "settingsSteppedDownNothing": "Nic: komputer {name} miał wszystko, co zapisał ten komputer.",

@@ -390,6 +390,12 @@
   "devicesNearbyPortPlaceholder": "Puerto 22",
   "devicesNearbyRemoteLoginOn": "Allí debe estar activada la Sesión remota.",
   "devicesNearbySshOn": "Debe estar activado su servidor SSH, o la Sesión remota en una Mac.",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "one": "{computer} no respondió en {count} minuto. Es posible que aún haga lo que se pidió, así que revisa allí antes de volver a intentarlo.",
+    "many": "{computer} no respondió en {count} minutos. Es posible que aún haga lo que se pidió, así que revisa allí antes de volver a intentarlo.",
+    "other": "{computer} no respondió en {count} minutos. Es posible que aún haga lo que se pidió, así que revisa allí antes de volver a intentarlo."
+  },
   "devicesPackageAdminLine": "No cambió nada allí. Pide a alguien que pueda instalar software allí que ejecute esta línea: {line}",
   "devicesPackageAdminUpdate": "No cambió nada allí. Pide a alguien que pueda instalar software allí que actualice Infinitary.",
   "devicesPackageByAddress": "En Ubuntu, instalar su paquete puede pedir la contraseña de su cuenta allí.",

@@ -464,6 +464,7 @@
         "!src/core/core.quitContainerAsks.integration.test.ts",
         "!src/core/core.browserDoorFirewall.integration.test.ts",
         "!src/core/core.settingPress.integration.test.ts",
+        "!src/core/core.changeLines.integration.test.ts",
         "!src/core/core.secretsAtStart.integration.test.ts",
         "!src/core/core.outsidePlaces.integration.test.ts",
         "!src/core/core.connection.test.ts",

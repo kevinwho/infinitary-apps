@@ -382,6 +382,11 @@
   "devicesNearbyPortPlaceholder": "Port 22",
   "devicesNearbyRemoteLoginOn": "Dort muss „Entfernte Anmeldung“ aktiviert sein.",
   "devicesNearbySshOn": "Sein SSH-Server muss aktiviert sein, auf einem Mac die „Entfernte Anmeldung“.",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "one": "{computer} hat nicht innerhalb von {count} Minute geantwortet. Möglicherweise wird der Auftrag noch ausgeführt, also sieh dort nach, bevor du es erneut versuchst.",
+    "other": "{computer} hat nicht innerhalb von {count} Minuten geantwortet. Möglicherweise wird der Auftrag noch ausgeführt, also sieh dort nach, bevor du es erneut versuchst."
+  },
   "devicesPackageAdminLine": "Dort hat sich nichts geändert. Bitte jemanden, der dort Software installieren darf, diese Zeile auszuführen: {line}",
   "devicesPackageAdminUpdate": "Dort hat sich nichts geändert. Bitte jemanden, der dort Software installieren darf, Infinitary zu aktualisieren.",
   "devicesPackageByAddress": "Unter Ubuntu kann das Installieren seines Pakets nach dem Passwort seines Kontos dort fragen.",

@@ -374,6 +374,10 @@
   "devicesNearbyPortPlaceholder": "Cổng 22",
   "devicesNearbyRemoteLoginOn": "Đăng nhập từ xa phải được bật ở đó.",
   "devicesNearbySshOn": "Máy chủ SSH của máy, hoặc Đăng nhập từ xa trên máy Mac, phải được bật.",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "other": "{computer} không phản hồi trong vòng {count} phút. Máy vẫn có thể thực hiện việc đã yêu cầu, nên hãy kiểm tra ở đó trước khi thử lại."
+  },
   "devicesPackageAdminLine": "Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó chạy dòng lệnh này: {line}",
   "devicesPackageAdminUpdate": "Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó cập nhật Infinitary.",
   "devicesPackageByAddress": "Trên Ubuntu, việc cài đặt gói của ứng dụng có thể yêu cầu mật khẩu của tài khoản ở đó.",

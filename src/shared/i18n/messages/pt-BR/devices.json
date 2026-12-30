@@ -390,6 +390,12 @@
   "devicesNearbyPortPlaceholder": "Porta 22",
   "devicesNearbyRemoteLoginOn": "O Login Remoto precisa estar ativado lá.",
   "devicesNearbySshOn": "O servidor SSH dele, ou o Login Remoto em um Mac, precisa estar ativado.",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "one": "{computer} não respondeu em {count} minuto. O que foi pedido ainda pode ser feito, então confira lá antes de tentar de novo.",
+    "many": "{computer} não respondeu em {count} minutos. O que foi pedido ainda pode ser feito, então confira lá antes de tentar de novo.",
+    "other": "{computer} não respondeu em {count} minutos. O que foi pedido ainda pode ser feito, então confira lá antes de tentar de novo."
+  },
   "devicesPackageAdminLine": "Nada mudou lá. Peça a alguém que possa instalar programas lá para executar esta linha: {line}",
   "devicesPackageAdminUpdate": "Nada mudou lá. Peça a alguém que possa instalar programas lá para atualizar o Infinitary.",
   "devicesPackageByAddress": "No Ubuntu, instalar o pacote dele pode pedir a senha da conta dele lá.",

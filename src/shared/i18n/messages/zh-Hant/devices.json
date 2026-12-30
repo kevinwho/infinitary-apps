@@ -374,6 +374,10 @@
   "devicesNearbyPortPlaceholder": "連接埠 22",
   "devicesNearbyRemoteLoginOn": "那台電腦必須開啟「遠端登入」。",
   "devicesNearbySshOn": "它的 SSH 伺服器（在 Mac 上是「遠端登入」）必須開啟。",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "other": "{computer} 在 {count} 分鐘內沒有回應。它仍可能完成所要求的操作，再試一次前請先在那裡檢查。"
+  },
   "devicesPackageAdminLine": "那邊沒有任何變化。請能在那邊安裝軟體的人執行這一行： {line}",
   "devicesPackageAdminUpdate": "那邊沒有任何變化。請能在那邊安裝軟體的人更新 Infinitary。",
   "devicesPackageByAddress": "在 Ubuntu 上，安裝它的套件時可能會要求輸入它那邊帳號的密碼。",

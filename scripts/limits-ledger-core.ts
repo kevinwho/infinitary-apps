@@ -20,6 +20,23 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "an adviser's longer reason, or a critic's longer finding, shows its first sentence on the card, and the rest opens in the block's fold",
     },
   },
+  // A change that waits on a window, a service or another computer may never be
+  // answered (docs/change-lines.md, "When a change gets no answer").
+  "src/core/dispatcher/changeLines.ts": {
+    CHANGE_LINE_LIMIT_MS: physical(
+      "the next change starts; the unanswered one goes on and still saves, unless a newer choice of the same setting was saved since",
+    ),
+  },
+  // A computer that stays connected may leave one order unanswered
+  // (docs/change-lines.md, "Limits on what a change asks").
+  "src/core/connection/orderLimits.ts": {
+    ORDER_ANSWER_LIMIT_MS: outside(
+      "the asker reads which computer did not answer and that it may still do what was asked; the connection stays and the same order can be asked again",
+    ),
+    SETTINGS_ORDER_LIMITS: outside(
+      "an order behind a Settings row ends in two or ten minutes with the same words, so a person who pressed it reads which computer to check",
+    ),
+  },
   // A folder read macOS holds for a person's answer on a Mac nobody sits at may
   // never answer (docs/macos-privacy.md, "A folder the first mate asks about").
   "src/core/workspace/heldReads.ts": {

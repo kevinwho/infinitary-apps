@@ -1724,6 +1724,7 @@
   "settingsLanguageDescriptionView": "The words Infinitary shows in this window.",
   "settingsLanguageFollow": "Follow this computer ({language})",
   "settingsLanguagePartial": "Some parts of Infinitary still show English.",
+  "settingsLateChangeRefused": "That change got no answer in time, and the setting was changed again since. The newer choice was kept.",
   "settingsLevelTasks": "{levels} tasks",
   "settingsLevelsAddModel": "Add model",
   "settingsLevelsAllPlaced": "Every model sits in a level.",
@@ -2878,6 +2879,7 @@
     "other": "{count} replies had no price"
   },
   "settingsSpendNothing": "Nothing recorded this month",
+  "settingsStartAtLoginUnanswered": "Infinitary's window on this computer did not answer about start at login. Check the switch, then try again.",
   "settingsSteppedDownKept": "This computer set its own record of that time aside, and nothing opens it again.",
   "settingsSteppedDownLabel": "Stepped down",
   "settingsSteppedDownNothing": "Nothing: {name} had everything this computer saved.",

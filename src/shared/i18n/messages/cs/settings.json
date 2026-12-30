@@ -1800,6 +1800,7 @@
   "settingsLanguageDescriptionView": "Texty, které aplikace Infinitary zobrazuje v tomto okně.",
   "settingsLanguageFollow": "Podle tohoto počítače ({language})",
   "settingsLanguagePartial": "Některé části aplikace Infinitary jsou zatím v angličtině.",
+  "settingsLateChangeRefused": "Na tu změnu nepřišla včas odpověď a nastavení se mezitím znovu změnilo. Zůstala novější volba.",
   "settingsLevelTasks": "úkoly s obtížností {levels}",
   "settingsLevelsAddModel": "Přidat model",
   "settingsLevelsAllPlaced": "Každý model má svou úroveň.",
@@ -3002,6 +3003,7 @@
     "other": "{count} odpovědí nemělo cenu"
   },
   "settingsSpendNothing": "Tento měsíc nic nezaznamenáno",
+  "settingsStartAtLoginUnanswered": "Okno Infinitary na tomto počítači neodpovědělo na dotaz o spuštění při přihlášení. Zkontrolujte přepínač a zkuste to znovu.",
   "settingsSteppedDownKept": "Tento počítač odložil vlastní záznam z té doby stranou a nic ho znovu neotevře.",
   "settingsSteppedDownLabel": "Role předána",
   "settingsSteppedDownNothing": "Nic: počítač {name} měl vše, co tento počítač uložil.",

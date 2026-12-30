@@ -398,6 +398,13 @@
   "devicesNearbyPortPlaceholder": "Port 22",
   "devicesNearbyRemoteLoginOn": "„Zdalne logowanie” musi być tam włączone.",
   "devicesNearbySshOn": "Jego serwer SSH, a na Macu „Zdalne logowanie”, musi być włączony.",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "one": "Komputer {computer} nie odpowiedział w ciągu {count} minuty. Może jeszcze wykonać to, o co poproszono, więc sprawdź to tam przed ponowną próbą.",
+    "few": "Komputer {computer} nie odpowiedział w ciągu {count} minut. Może jeszcze wykonać to, o co poproszono, więc sprawdź to tam przed ponowną próbą.",
+    "many": "Komputer {computer} nie odpowiedział w ciągu {count} minut. Może jeszcze wykonać to, o co poproszono, więc sprawdź to tam przed ponowną próbą.",
+    "other": "Komputer {computer} nie odpowiedział w ciągu {count} minuty. Może jeszcze wykonać to, o co poproszono, więc sprawdź to tam przed ponowną próbą."
+  },
   "devicesPackageAdminLine": "Nic się tam nie zmieniło. Poproś kogoś, kto może instalować tam oprogramowanie, o uruchomienie tego wiersza: {line}",
   "devicesPackageAdminUpdate": "Nic się tam nie zmieniło. Poproś kogoś, kto może instalować tam oprogramowanie, o zaktualizowanie Infinitary.",
   "devicesPackageByAddress": "W Ubuntu instalacja pakietu może wymagać podania hasła do konta na tamtym komputerze.",

@@ -382,6 +382,11 @@
   "devicesNearbyPortPlaceholder": "Port 22",
   "devicesNearbyRemoteLoginOn": "Remote Login must be on there.",
   "devicesNearbySshOn": "Its SSH server, or Remote Login on a Mac, must be on.",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "one": "{computer} did not answer within {count} minute. It may still do what was asked, so check there before trying again.",
+    "other": "{computer} did not answer within {count} minutes. It may still do what was asked, so check there before trying again."
+  },
   "devicesPackageAdminLine": "Nothing changed there. Ask someone who can install software there to run this line: {line}",
   "devicesPackageAdminUpdate": "Nothing changed there. Ask someone who can install software there to update Infinitary.",
   "devicesPackageByAddress": "On Ubuntu, installing its package may ask for the password of its account there.",

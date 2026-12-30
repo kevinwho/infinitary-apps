@@ -398,6 +398,13 @@
   "devicesNearbyPortPlaceholder": "Port 22",
   "devicesNearbyRemoteLoginOn": "Musí tam být zapnuté „Vzdálené přihlášení“.",
   "devicesNearbySshOn": "Musí na něm být zapnutý server SSH, na Macu „Vzdálené přihlášení“.",
+  "devicesOrderUnanswered": {
+    "plural": "count",
+    "one": "Počítač {computer} neodpověděl do {count} minuty. Možná zadání ještě provede, takže to tam před dalším pokusem zkontrolujte.",
+    "few": "Počítač {computer} neodpověděl do {count} minut. Možná zadání ještě provede, takže to tam před dalším pokusem zkontrolujte.",
+    "many": "Počítač {computer} neodpověděl do {count} minuty. Možná zadání ještě provede, takže to tam před dalším pokusem zkontrolujte.",
+    "other": "Počítač {computer} neodpověděl do {count} minut. Možná zadání ještě provede, takže to tam před dalším pokusem zkontrolujte."
+  },
   "devicesPackageAdminLine": "Nic se tam nezměnilo. Požádejte někoho, kdo tam smí instalovat software, aby spustil tento řádek: {line}",
   "devicesPackageAdminUpdate": "Nic se tam nezměnilo. Požádejte někoho, kdo tam smí instalovat software, aby Infinitary aktualizoval.",
   "devicesPackageByAddress": "V Ubuntu si instalace jeho balíčku může vyžádat heslo k jeho účtu na tom počítači.",

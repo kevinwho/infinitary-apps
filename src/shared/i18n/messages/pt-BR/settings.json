@@ -1762,6 +1762,7 @@
   "settingsLanguageDescriptionView": "As palavras que o Infinitary mostra nesta janela.",
   "settingsLanguageFollow": "Seguir este computador ({language})",
   "settingsLanguagePartial": "Algumas partes do Infinitary ainda aparecem em inglês.",
+  "settingsLateChangeRefused": "Essa mudança não teve resposta a tempo, e o ajuste foi mudado de novo desde então. A escolha mais recente foi mantida.",
   "settingsLevelTasks": "tarefas {levels}",
   "settingsLevelsAddModel": "Adicionar modelo",
   "settingsLevelsAllPlaced": "Todo modelo está em um nível.",
@@ -2940,6 +2941,7 @@
     "other": "{count} respostas não tinham preço"
   },
   "settingsSpendNothing": "Nada registrado este mês",
+  "settingsStartAtLoginUnanswered": "A janela do Infinitary neste computador não respondeu sobre Abrir ao fazer login. Confira o botão e tente de novo.",
   "settingsSteppedDownKept": "Este computador pôs de lado o próprio registro desse período, e nada o abre de novo.",
   "settingsSteppedDownLabel": "Passou o posto",
   "settingsSteppedDownNothing": "Nada: {name} tinha tudo o que este computador salvou.",

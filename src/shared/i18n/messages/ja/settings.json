@@ -1686,6 +1686,7 @@
   "settingsLanguageDescriptionView": "このウインドウに Infinitary が表示する言葉です。",
   "settingsLanguageFollow": "このコンピューターに合わせる（{language}）",
   "settingsLanguagePartial": "Infinitary の一部はまだ英語で表示されます。",
+  "settingsLateChangeRefused": "この変更には時間内に応答がなく、その後で設定が変更されました。新しいほうの選択を残しました。",
   "settingsLevelTasks": "{levels}タスク",
   "settingsLevelsAddModel": "モデルを追加",
   "settingsLevelsAllPlaced": "すべてのモデルがレベルに入っています。",
@@ -2816,6 +2817,7 @@
     "other": "{count}件の返答に価格がありませんでした"
   },
   "settingsSpendNothing": "今月の記録はありません",
+  "settingsStartAtLoginUnanswered": "このコンピューターの Infinitary のウィンドウが、「サインイン時に起動」について応答しませんでした。スイッチを確認してから、もう一度お試しください。",
   "settingsSteppedDownKept": "このコンピューターはその間の自分の記録を別の場所に移しました。その記録が再び開かれることはありません。",
   "settingsSteppedDownLabel": "引き渡し済み",
   "settingsSteppedDownNothing": "ありません。{name} はこのコンピューターが保存した内容をすべて持っていました。",

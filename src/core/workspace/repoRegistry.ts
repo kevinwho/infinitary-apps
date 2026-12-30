@@ -68,6 +68,7 @@ import type { FolderComputers } from "../computers/folders";
 import type { FileRouter } from "../files/fileRouter";
 import { PERSONAL_WORKSPACE_NAME } from "../paths";
 import { folderLinkType } from "../platform";
+import { noteSave } from "../storage/changeTurns";
 import { CostLimitStore } from "../storage/costLimitStore";
 import type { AppDatabase } from "../storage/db";
 import { joinableProject, type ProjectRecord, ProjectStore } from "../storage/projectStore";
@@ -840,6 +841,7 @@ export class RepoRegistry {
    */
   configure(id: string, changes: RepoPolicyPatch): RepoView {
     const repo = this.checkConfigure(id, changes);
+    for (const field of Object.keys(changes)) noteSave(this.db, `repo:${id}:${field}`);
     const name = changes.name ?? repo.name;
     const path = changes.path === undefined ? repo.path : realpathSync(resolve(changes.path));
     const origin = changes.origin === undefined ? repo.origin : changes.origin;
@@ -1141,6 +1143,7 @@ export class RepoRegistry {
     if (!repo) throw new Error(`Unknown repo_id "${id}".`);
     const here = runsHereOnly(repo);
     if (here && deviceId !== null) throw new Error(`${repo.name}: ${here}`);
+    noteSave(this.db, `repo:${id}:runsOn`);
     this.db.prepare("UPDATE repos SET runs_on = ? WHERE id = ?").run(deviceId, id);
     this.projection?.delete(id);
     const next = this.get(id) as RepoView;

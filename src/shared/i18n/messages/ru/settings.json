@@ -1800,6 +1800,7 @@
   "settingsLanguageDescriptionView": "Язык надписей Infinitary в этом окне.",
   "settingsLanguageFollow": "Как на этом компьютере ({language})",
   "settingsLanguagePartial": "Некоторые части Infinitary пока на английском.",
+  "settingsLateChangeRefused": "На это изменение вовремя не пришёл ответ, а настройку с тех пор снова изменили. Сохранён более новый выбор.",
   "settingsLevelTasks": "задачи: {levels}",
   "settingsLevelsAddModel": "Добавить модель",
   "settingsLevelsAllPlaced": "Все модели распределены по уровням.",
@@ -3002,6 +3003,7 @@
     "other": "У {count} ответа не было цены"
   },
   "settingsSpendNothing": "В этом месяце ничего не записано",
+  "settingsStartAtLoginUnanswered": "Окно Infinitary на этом компьютере не ответило о запуске при входе в систему. Проверьте переключатель и попробуйте снова.",
   "settingsSteppedDownKept": "Этот компьютер отложил собственную запись о том времени в сторону, и ничто её больше не откроет.",
   "settingsSteppedDownLabel": "Роль передана",
   "settingsSteppedDownNothing": "Ничего: у компьютера {name} есть всё, что сохранил этот компьютер.",
