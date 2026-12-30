@@ -157,8 +157,15 @@ async function offered(world: World) {
     /** The kept merge is taken back and the card put up again, as the wait's note tells the first mate. */
     async offerAgain() {
       harness.supervisor.withdrawMergeApproval(taskId);
+      const steered = harness.supervisor.steer.steerCrewmate(
+        taskId,
+        "Put your merge card up again.",
+        "firstmate",
+      );
+      await settle(5);
       const said = await offerMerge("Ready to merge again");
       crewmate.finishPrompt();
+      await steered;
       await settle(5);
       const shown = harness.supervisor.cards.get(String(said));
       if (!shown) throw new Error(`no second card: ${JSON.stringify(said)}`);

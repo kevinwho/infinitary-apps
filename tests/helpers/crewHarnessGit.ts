@@ -17,6 +17,7 @@ import {
   type ForgeCheckState,
   ForgeError,
   type ForgePull,
+  type ForgePullOptions,
   type ForgeReadiness,
   type MergeAnswer,
 } from "@core/forge";
@@ -227,7 +228,7 @@ export class KeptForge implements Forge {
   openNumbers = new Set<number>();
   /** Pull requests the host cannot read (INF-2546). */
   unreadable = new Set<number>();
-  async pull(number: number): Promise<ForgePull> {
+  async pull(number: number, options?: ForgePullOptions): Promise<ForgePull> {
     if (this.unreadable.has(number))
       throw new ForgeError("transient", `GitHub answered 502 to GET /repos/o/r/pulls/${number}`);
     if (this.openNumbers.has(number))
@@ -248,6 +249,7 @@ export class KeptForge implements Forge {
       base: "main",
       readiness: this.readiness,
       ...(this.review ? { review: this.review } : {}),
+      ...(options?.approvals ? { approvals: { by: [], changesBy: [] } } : {}),
       ...(this.mergeNamesNoVersion ? { mergeNamesNoVersion: true as const } : {}),
       ...(this.referencedBranch
         ? { branch: this.referencedBranch, headRepo: "o/r", title: "fix: ship the meter" }
