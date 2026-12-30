@@ -51,7 +51,7 @@ export function followWaitingPress(): () => void {
   // event, and one that does not get through leaves the card open.
   const close = () => void useShellStore.getState().letPressGo();
   // A quit ends the first mate before it closes the window, so it asks first and waits for this.
-  const stopLeaving = window.infinitary.window.onLeaving(() =>
+  const stopLeaving = window.infinitary.app.onLeaving(() =>
     useShellStore.getState().letPressGo(),
   );
   const stopFollowing = useShellStore.subscribe((state, before) => {

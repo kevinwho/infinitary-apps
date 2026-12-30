@@ -77,6 +77,7 @@ export type RefusalState = Pick<
   | "callsShown"
   | "pendingCardActions"
   | "lastTurn"
+  | "waitingPress"
 > & { browserDisabled?: boolean } & Partial<
     Pick<
       ShellState,
