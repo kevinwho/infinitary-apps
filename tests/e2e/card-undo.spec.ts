@@ -299,7 +299,11 @@ test("a waiting choice is dropped when its card changes or is withdrawn, and Clo
     { ...HARBOUR, body: COUNTING_BODY, actions: choice(GO) },
     { ...CREW, body: COUNTING_BODY, actions: choice(GO) },
   ]);
-  const launched = await launchApp({ userDataDir, scenarios: [waitingChoice] });
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [waitingChoice],
+  });
   const { page } = launched;
   const tell = async (words: string) => {
     await promptInput(page).fill(words);
