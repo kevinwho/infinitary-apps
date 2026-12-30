@@ -877,7 +877,6 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       }
       noteCardPress([cardId]);
       const card = get().cards.find((entry) => entry.id === cardId);
-      if (!card) return;
       // What else waits in the field goes too, as the reply under the note, to a home that takes it.
       let held = heldIn(cardId);
       if (held && !heldCanGo(cardId, held)) return;
@@ -903,9 +902,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         const left = await onceSent(
           get,
           {
-            card: pressedCard(card, mounted),
+            card: card ? pressedCard(card, mounted) : { id: cardId },
             change: { kind: "close", card: cardId },
-            label: card.noteDone ? wordedNoteDone(card.noteDone).label : m.cardGotIt(),
+            label: card?.noteDone ? wordedNoteDone(card.noteDone).label : m.cardGotIt(),
           },
           () => {
             if (held) {
