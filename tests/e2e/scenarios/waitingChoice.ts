@@ -40,7 +40,6 @@ export const waitingChoice: Scenario =
                 ...answering(latestUserTail),
                 title: card.title,
                 body: `<p>${REVISED_BODY}</p>`,
-                asking: true,
                 actions: [
                   { id: "west", label: "Take the west harbour", default: true },
                   { id: "wait", label: "Wait a week" },
