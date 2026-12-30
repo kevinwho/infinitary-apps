@@ -603,6 +603,8 @@ test("the Cards view opens with Waiting on you in view, and Everything returns t
       await expect(shownCard(page, reviewTitle(n))).toHaveCount(0);
     }
   }
+  // Each press sent the one before; the last joins Answered once its time for Undo is over.
+  await expectNoCard(page, reviewTitle(ANSWERED));
   const scroller = cardScroller(page);
   const waitingHeading = conversation(page)
     .locator('[data-conversation-section="waiting"]')
