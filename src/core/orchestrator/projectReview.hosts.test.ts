@@ -154,12 +154,15 @@ async function offered(world: World) {
       harness.supervisor.cardActions.act(offer.id, action.id);
       await settle();
     },
-    /** The crewmate puts its merge card up again, as the wait's note tells the first mate. */
+    /** The kept merge is taken back and the card put up again, as the wait's note tells the first mate. */
     async offerAgain() {
+      harness.supervisor.withdrawMergeApproval(taskId);
       const said = await offerMerge("Ready to merge again");
-      offer = offers().find((entry) => entry.title === "Ready to merge again") as Card;
-      if (!offer) throw new Error(`no second card: ${JSON.stringify(said)}`);
+      crewmate.finishPrompt();
       await settle(5);
+      const shown = harness.supervisor.cards.get(String(said));
+      if (!shown) throw new Error(`no second card: ${JSON.stringify(said)}`);
+      offer = shown;
     },
     async readAgain() {
       await service().checks.readForOffer(taskId);
@@ -398,13 +401,22 @@ describe("no merge without an approval the app read, unless its button said so (
     "an approval": { approvedBy: ["alice"], changesBy: [] },
     "changes asked for": { approvedBy: [], changesBy: ["bo"] },
     "an approval and changes asked for": { approvedBy: ["alice"], changesBy: ["bo"] },
+    "an approval the host does not list": {
+      approvedBy: ["alice"],
+      changesBy: [],
+      reviewsUnread: true,
+    },
   };
+  /** Whether the app's own click has the draft to mark ready, or a person did it where it lives. */
+  const STATES = ["a draft", "ready by hand"] as const;
   const ASKS = ["the click", "the button without", "the app by itself"] as const;
   const cases = Object.keys(HOSTS).flatMap((name) =>
-    Object.keys(REVIEWS).flatMap((review) => ASKS.map((ask) => [name, review, ask] as const)),
+    Object.keys(REVIEWS).flatMap((review) =>
+      ASKS.flatMap((ask) => STATES.map((state) => [name, review, ask, state] as const)),
+    ),
   );
 
-  it.each(cases)("%s, %s, %s", async (name, review, ask) => {
+  it.each(cases)("%s, %s, %s, %s", async (name, review, ask, state) => {
     const change = await offered({
       make: HOSTS[name as keyof typeof HOSTS],
       gate: "person",
@@ -412,13 +424,15 @@ describe("no merge without an approval the app read, unless its button said so (
     });
     expect(change.host.merged).toBe(false);
     // Reviews come in between the card's reading and what asks for the merge.
-    Object.assign(change.host, REVIEWS[review as keyof typeof REVIEWS]);
+    const given = { reviewsUnread: false, ...REVIEWS[review as keyof typeof REVIEWS] };
+    Object.assign(change.host, given);
+    if (state === "ready by hand") change.host.markReady();
     if (ask === "the click") await change.press(SEND);
     if (ask === "the button without") await change.press(WITHOUT);
     await change.later();
-    const { approvedBy, changesBy } = REVIEWS[review as keyof typeof REVIEWS];
     expect(change.host.merged).toBe(
-      ask === "the button without" || (approvedBy.length > 0 && changesBy.length === 0),
+      ask === "the button without" ||
+        (!given.reviewsUnread && given.approvedBy.length > 0 && given.changesBy.length === 0),
     );
   });
 });

@@ -24,6 +24,10 @@ export type ReviewHost = {
   /** Who approved it there, and who asked for changes, by handle. */
   approvedBy: string[];
   changesBy: string[];
+  /** A person marks it ready there, which the app did not ask for. */
+  markReady(): void;
+  /** The host answers everything but who reviewed it. */
+  reviewsUnread: boolean;
   /** Everything the app asked to change on the host, in order. */
   writes: string[];
 };
@@ -36,17 +40,34 @@ const newHost = (): ReviewHost => ({
   branch: "",
   approvedBy: [],
   changesBy: [],
+  markReady() {
+    this.draft = false;
+    this.title = this.title.replace(/^Draft: /, "");
+  },
+  reviewsUnread: false,
   writes: [],
 });
 export type ScriptedHost = { host: ReviewHost; forge: Forge; origin: string };
 type Answer = { status?: number; json?: unknown } | undefined;
-type Route = (method: string, path: string, query: URLSearchParams, body: any) => Answer;
+/** What the three hosts' writes carry, each its own fields. */
+type Sent = {
+  query?: string;
+  title?: string;
+  description?: string;
+  body?: string;
+  draft?: boolean;
+  head?: string;
+  source_branch?: string;
+  state_event?: string;
+  source?: { branch: { name: string } };
+};
+type Route = (method: string, path: string, query: URLSearchParams, sent: Sent) => Answer;
 const fetchOf = (strip: RegExp, route: Route): typeof fetch =>
   (async (input: unknown, init?: RequestInit) => {
     const url = new URL(String(input));
     const path = decodeURIComponent(url.pathname.replace(strip, ""));
     const method = init?.method ?? "GET";
-    const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+    const body = typeof init?.body === "string" ? JSON.parse(init.body) : {};
     const answer = route(method, path, url.searchParams, body);
     const { status = 200, json } = answer ?? { status: 404, json: { message: "404 Not Found" } };
     return new Response(json === undefined ? null : JSON.stringify(json), {
@@ -131,11 +152,13 @@ export function gitlabReviewHost(rules: GitLabRules): ScriptedHost {
           return typeof rules.request === "number"
             ? { status: rules.request, json: { message: "404 Not Found" } }
             : { json: rules.request };
+        if (at === `GET ${P}/merge_requests/7/approvals` && host.reviewsUnread)
+          return { status: 500, json: { message: "500 Internal Server Error" } };
         if (at === `GET ${P}/merge_requests/7/approvals`)
           return {
             json: {
               approvals_required: rules.required,
-              approvals_left: rules.required - host.approvedBy.length,
+              approvals_left: Math.max(0, rules.required - host.approvedBy.length),
               approved_by: host.approvedBy.map((username, at) => ({
                 user: { id: 20 + at, username },
               })),
@@ -245,9 +268,13 @@ export function bitbucketReviewHost(rules: BitbucketRules): ScriptedHost {
     state: host.merged ? "MERGED" : "OPEN",
     draft: host.draft,
     author: { uuid: "{sam}", nickname: "sam" },
-    participants: [
-      ...new Set([...(rules.reviewers ?? []), ...host.approvedBy, ...host.changesBy]),
-    ].map(person),
+    ...(host.reviewsUnread
+      ? {}
+      : {
+          participants: [
+            ...new Set([...(rules.reviewers ?? []), ...host.approvedBy, ...host.changesBy]),
+          ].map(person),
+        }),
     source: {
       branch: { name: host.branch },
       commit: { hash: HEAD.slice(0, 12) },
@@ -279,7 +306,7 @@ export function bitbucketReviewHost(rules: BitbucketRules): ScriptedHost {
         if (at === `POST ${R}/pullrequests`) {
           Object.assign(host, {
             open: true,
-            branch: body.source.branch.name,
+            branch: body.source?.branch.name,
             title: body.title,
             body: body.description,
             draft: body.draft === true,
@@ -409,6 +436,8 @@ export function githubReviewHost(rules: GitHubRules): ScriptedHost {
               },
             };
           }
+          if (query.includes("reviewDecision") && host.reviewsUnread)
+            return { status: 502, json: { message: "Server Error" } };
           if (query.includes("reviewDecision"))
             return {
               json: {

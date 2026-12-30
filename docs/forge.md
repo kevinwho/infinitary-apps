@@ -2175,6 +2175,10 @@ its click keeps `withoutApproval` on the approval,
 and the merge still waits for the checks.
 It is not offered where the host itself requires the approval, since the host would refuse it, or where an administrator's sign-in already keeps the plain merge words.
 Only the captain's click on it passes the rule: autonomy, a direction and words never do.
+A merge already waiting takes no second card,
+so the first mate takes that approval back (`withdraw_merge`) and the crewmate puts the card up again,
+or the person turns Merges need a review off,
+which lets it go at its next read.
 A person who returns it to a draft is respected: the same approval stops on `draft` and never marks it ready again; a new click does.
 When the captain names a reviewer in a reply, the crew requests that person's review on the pull request.
 Evidence:
