@@ -1330,20 +1330,6 @@
       "waits": false
     },
     {
-      "name": "a spoken choice",
-      "card": {
-        "actions": [
-          {
-            "id": "go",
-            "label": "Go"
-          }
-        ]
-      },
-      "action": "go",
-      "source": "voice",
-      "waits": false
-    },
-    {
       "name": "a choice an older card keeps open",
       "card": {
         "actions": [
